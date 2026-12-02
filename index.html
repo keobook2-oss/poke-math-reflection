@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poke-Reflection Ultimate · 수학 성찰 일기 플랫폼</title>
+  <meta name="description" content="포켓몬과 함께 성장하는 스마트 수학 성찰 일기 플랫폼" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff" rel="preload" as="font" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header id="top-bar" class="top-bar hidden">
+    <div class="top-bar-inner">
+      <button id="brand-home-btn" class="brand-mini font-pixel" type="button">
+        ⚡ POCKETMON MATH REFLECTION
+      </button>
+      <div id="top-bar-user" class="top-bar-user"></div>
+    </div>
+  </header>
+
+  <!-- 1. LANDING VIEW -->
+  <main id="view-landing" class="container">
+    <div class="logo-block">
+      <div class="pill-badge">✨ THE ULTIMATE MATH EXPERIENCE</div>
+      <h1 class="poke-title">POCKETMON</h1>
+      <p class="poke-subtitle">MATH REFLECTION ULTIMATE</p>
+      <p class="poke-tagline">포켓몬과 함께 성장하는 수학 성찰 일기 플랫폼</p>
+    </div>
+
+    <div class="rpg-window">
+      <div class="rpg-header">
+        <span>● SYSTEM READY · SUPABASE CLOUD SYNC</span>
+        <span>MATH EDITION</span>
+      </div>
+      <div class="rpg-body">
+        <p class="landing-desc">
+          수학 선생님과 학생이 함께하는 스마트 수학 성찰 플랫폼.<br />
+          오늘의 끈기 있는 문제 해결과 배움이 <strong>당신의 포켓몬</strong>을 강하게 성장시킵니다!
+        </p>
+
+        <div class="cta-wrap">
+          <button id="go-login-btn" class="btn btn-blue btn-lg btn-glow-red" type="button">
+            로그인하여 시작하기 →
+          </button>
+        </div>
+
+        <div class="feature-pills">
+          <div class="feature-pill green">📐 실시간 수학 성찰 트래킹</div>
+          <div class="feature-pill amber">🎮 포켓몬 수학 도감 시스템</div>
+          <div class="feature-pill pink">⚔️ 스타디움 수학 대전 로그</div>
+          <div class="feature-pill sky">📊 엑셀 통합 리포트 지원</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <p style="margin:0 0 4px;font-weight:800;">POKE-REFLECTION ULTIMATE · MATHEMATICS EDITION</p>
+      <p style="margin:0;">GitHub · Vercel · Supabase 자동 연동 기반 스마트 수학 성찰 플랫폼</p>
+    </footer>
+  </main>
+
+  <!-- 2. LOGIN VIEW -->
+  <section id="view-login" class="narrow-container hidden">
+    <div class="logo-block">
+      <h1 class="poke-title" style="font-size:clamp(24px,5vw,38px);">POCKETMON</h1>
+      <p class="poke-subtitle" style="font-size:14px;">MATH REFLECTION ULTIMATE</p>
+    </div>
+
+    <div class="rpg-window">
+      <div class="auth-tabs">
+        <button id="tab-student-auth" class="auth-tab active-student" type="button">
+          <span class="dot dot-red"></span> 학생용 (STUDENT)
+        </button>
+        <button id="tab-teacher-auth" class="auth-tab" type="button">
+          <span class="dot dot-blue"></span> 교사용 (TEACHER)
+        </button>
+      </div>
+
+      <!-- Student Login Form -->
+      <div id="panel-student-auth" class="rpg-body">
+        <h2 style="margin:0 0 6px;font-size:18px;">학생 입장 (ENTER)</h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">
+          선생님이 알려주신 세션 코드와 학번 정보를 입력하세요.
+        </p>
+
+        <form id="student-login-form" class="form-grid">
+          <div>
+            <label class="field-label" for="stu-session-code">SESSION CODE</label>
+            <input id="stu-session-code" type="text" placeholder="예) MATH2026" required />
+          </div>
+          <div class="form-row-3">
+            <div>
+              <label class="field-label" for="stu-grade">GRADE (학년)</label>
+              <input id="stu-grade" type="number" min="1" max="6" value="3" required />
+            </div>
+            <div>
+              <label class="field-label" for="stu-class">CLASS (반)</label>
+              <input id="stu-class" type="number" min="1" max="20" value="1" required />
+            </div>
+            <div>
+              <label class="field-label" for="stu-num">NUMBER (번호)</label>
+              <input id="stu-num" type="number" min="1" max="50" value="1" required />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="stu-name">NAME (이름)</label>
+            <input id="stu-name" type="text" placeholder="이름 입력" required />
+          </div>
+          <button class="btn btn-blue btn-block btn-lg" type="submit">입장하기 (CONTINUE)</button>
+        </form>
+
+        <div style="margin-top:12px;text-align:center;">
+          <button id="demo-student-btn" class="link-btn" type="button">
+            체험용 세션(MATH2026)으로 바로 채우기
+          </button>
+        </div>
+      </div>
+
+      <!-- Teacher Auth Form -->
+      <div id="panel-teacher-auth" class="rpg-body hidden">
+        <h2 id="teacher-auth-title" style="margin:0 0 6px;font-size:18px;">교사 로그인</h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">
+          선생님 전용 수학 성찰 관리 페이지에 접속합니다.
+        </p>
+
+        <form id="teacher-auth-form" class="form-grid">
+          <div id="teacher-name-wrap" class="hidden">
+            <label class="field-label" for="tch-name">NAME (선생님 성함)</label>
+            <input id="tch-name" type="text" placeholder="예) 김수학 선생님" />
+          </div>
+          <div>
+            <label class="field-label" for="tch-email">EMAIL</label>
+            <input id="tch-email" type="email" placeholder="teacher@math.edu" required />
+          </div>
+          <div>
+            <label class="field-label" for="tch-password">PASSWORD</label>
+            <input id="tch-password" type="password" placeholder="비밀번호 입력" required />
+          </div>
+          <button id="teacher-auth-submit" class="btn btn-blue btn-block btn-lg" type="submit">LOGIN</button>
+        </form>
+
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <button id="toggle-teacher-mode" class="link-btn" type="button">
+            계정이 없으신가요? 간편 가입하기
+          </button>
+          <button id="demo-teacher-btn" class="link-btn" type="button">
+            체험용 교사 계정 채우기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;text-align:center;">
+      <button id="back-to-landing-btn" class="btn btn-sm" type="button">← 메인으로</button>
+    </div>
+  </section>
+
+  <!-- 3. STUDENT DASHBOARD -->
+  <section id="view-student" class="container hidden">
+    <div class="rpg-window" style="margin-bottom:20px;">
+      <div class="rpg-header">
+        <span id="stu-session-badge">SESSION: -</span>
+        <span id="stu-level-badge">LV.1 · EXP 0</span>
+      </div>
+      <div class="rpg-body partner-banner">
+        <div class="partner-info">
+          <div class="sprite-box">
+            <img id="stu-partner-img" src="" alt="파트너 포켓몬" />
+          </div>
+          <div>
+            <div style="font-weight:900;font-size:18px;" id="stu-partner-name">피카츄</div>
+            <div style="font-size:13px;color:var(--muted);" id="stu-partner-role">암산 스파크</div>
+            <div class="exp-bar-wrap">
+              <div id="stu-exp-bar" class="exp-bar-fill" style="width:0%;"></div>
+            </div>
+            <div style="font-size:12px;margin-top:4px;font-weight:700;" id="stu-exp-text">다음 레벨까지 50 EXP</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="pill-badge" style="margin:0;background:#fef08a;">
+            🔴 보유 포켓볼: <strong id="stu-pokeball-count">1</strong>개
+          </div>
+          <button id="stu-gacha-btn" class="btn btn-red" type="button">포켓볼 뽑기!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-stu-tab="write" type="button">📝 수학 성찰 쓰기</button>
+      <button class="sub-tab" data-stu-tab="dex" type="button">📖 내 성찰 &amp; 도감</button>
+      <button class="sub-tab" data-stu-tab="stadium" type="button">⚔️ 수학 스타디움</button>
+    </div>
+
+    <!-- Student Tab 1: Write Reflection -->
+    <div id="stu-panel-write" class="rpg-window">
+      <div class="rpg-header">
+        <span>오늘의 수학 성찰 일기 작성 (+30 EXP, +1 포켓볼)</span>
+        <span>MATH DIARY</span>
+      </div>
+      <div class="rpg-body">
+        <form id="reflection-form" class="form-grid">
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="ref-unit">수학 단원 선택</label>
+              <select id="ref-unit" required></select>
+            </div>
+            <div>
+              <label class="field-label" for="ref-concept">오늘 배운 핵심 수학 개념 / 공식</label>
+              <input id="ref-concept" type="text" placeholder="예) 이차방정식의 근의 공식, 판별식" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">가장 어려웠던 점 / 오답 원인 태그</label>
+            <div id="mistake-chips" class="chip-group"></div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="ref-understanding">오늘 내용 이해도 (1~5)</label>
+              <select id="ref-understanding">
+                <option value="5">⭐⭐⭐⭐⭐ (5점) 완벽히 이해했어요!</option>
+                <option value="4" selected>⭐⭐⭐⭐ (4점) 대부분 이해했어요</option>
+                <option value="3">⭐⭐⭐ (3점) 보통이에요</option>
+                <option value="2">⭐⭐ (2점) 조금 헷갈려요</option>
+                <option value="1">⭐ (1점) 도움이 더 필요해요</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ref-difficulty">체감 난이도 (1~5)</label>
+              <select id="ref-difficulty">
+                <option value="5">🔥 매우 어려움 (5)</option>
+                <option value="4">💪 어려움 (4)</option>
+                <option value="3" selected>📘 적당함 (3)</option>
+                <option value="2">🌱 쉬움 (2)</option>
+                <option value="1">✨ 매우 쉬움 (1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="ref-text">수학 성찰 일기 (풀이 과정, 깨달은 점, 실수한 이유 등)</label>
+            <textarea id="ref-text" rows="4" placeholder="오늘 문제를 풀면서 어떤 점이 잘 되었고, 어떤 부분을 다시 확인해야 할지 자유롭게 적어보세요." required></textarea>
+          </div>
+
+          <div>
+            <label class="field-label" for="ref-goal">다음 시간 나의 수학 다짐</label>
+            <input id="ref-goal" type="text" placeholder="예) 부호 실수 줄이기 위해 검산 꼭 하기!" />
+          </div>
+
+          <button class="btn btn-blue btn-lg" type="submit">성찰 제출하고 EXP &amp; 포켓볼 받기 ⚡</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Student Tab 2: My Reflections & Pokedex -->
+    <div id="stu-panel-dex" class="hidden">
+      <div class="rpg-window" style="margin-bottom:20px;">
+        <div class="rpg-header">
+          <span>포켓몬 수학 도감 (클릭하여 파트너 변경)</span>
+          <span id="stu-dex-progress">1 / 16 수집</span>
+        </div>
+        <div class="rpg-body">
+          <div id="stu-dex-grid" class="dex-grid"></div>
+        </div>
+      </div>
+
+      <div class="rpg-window">
+        <div class="rpg-header">
+          <span>내가 작성한 수학 성찰 &amp; 선생님 피드백</span>
+          <span id="stu-ref-count">0건</span>
+        </div>
+        <div class="rpg-body">
+          <div id="stu-ref-list" class="feed-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Tab 3: Math Stadium -->
+    <div id="stu-panel-stadium" class="rpg-window hidden">
+      <div class="rpg-header">
+        <span>⚔️ 수학 스타디움 보스전 (승리 시 +25 EXP!)</span>
+        <button id="new-quiz-btn" class="btn btn-sm btn-yellow" type="button">새 문제 도전</button>
+      </div>
+      <div class="rpg-body">
+        <div class="stadium-arena">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--royal);">MY PARTNER</div>
+            <img id="battle-my-img" src="" alt="내 포켓몬" style="width:96px;height:96px;image-rendering:pixelated;" />
+            <div id="battle-my-name" style="font-weight:900;">피카츄</div>
+          </div>
+          <div class="vs-badge font-pixel">VS</div>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--crimson);">STADIUM BOSS</div>
+            <img id="battle-boss-img" src="" alt="보스 포켓몬" style="width:96px;height:96px;image-rendering:pixelated;" />
+            <div id="battle-boss-name" style="font-weight:900;">보스</div>
+          </div>
+        </div>
+
+        <div id="battle-question-box" style="border:2px solid var(--border);padding:16px;background:#fefce8;margin-bottom:14px;">
+          <div style="font-weight:900;font-size:17px;margin-bottom:8px;" id="battle-question-text">문제 로딩 중...</div>
+          <div style="font-size:13px;color:var(--muted);" id="battle-hint-text"></div>
+        </div>
+
+        <div id="battle-choices" class="form-row-2"></div>
+        <div id="battle-result-msg" style="margin-top:14px;font-weight:800;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. TEACHER DASHBOARD -->
+  <section id="view-teacher" class="container hidden">
+    <div class="rpg-window" style="margin-bottom:18px;">
+      <div class="rpg-header">
+        <span>🎓 교사용 수학 성찰 관리 세션</span>
+        <button id="open-new-session-btn" class="btn btn-sm btn-yellow" type="button">+ 새 세션 만들기</button>
+      </div>
+      <div class="rpg-body">
+        <div class="form-row-2" style="align-items:end;">
+          <div>
+            <label class="field-label" for="tch-session-select">활성 세션 선택</label>
+            <select id="tch-session-select"></select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="copy-session-code-btn" class="btn btn-blue" type="button">📋 세션 코드 복사</button>
+            <button id="refresh-teacher-btn" class="btn" type="button">🔄 새로고침</button>
+          </div>
+        </div>
+
+        <form id="new-session-form" class="form-grid hidden" style="margin-top:16px;padding-top:16px;border-top:2px dashed #9ca3af;">
+          <div class="form-row-3">
+            <div>
+              <label class="field-label" for="new-sess-code">세션 코드</label>
+              <input id="new-sess-code" type="text" placeholder="예) MATH301" required />
+            </div>
+            <div>
+              <label class="field-label" for="new-sess-grade">대상 학년</label>
+              <select id="new-sess-grade">
+                <option value="중1">중1</option>
+                <option value="중2">중2</option>
+                <option value="중3" selected>중3</option>
+                <option value="고1">고1</option>
+                <option value="고2">고2</option>
+                <option value="초등">초등</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="new-sess-unit">대표 단원</label>
+              <input id="new-sess-unit" type="text" placeholder="예) 이차방정식" required />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="new-sess-title">세션 제목</label>
+            <input id="new-sess-title" type="text" placeholder="예) 3학년 2반 이차방정식 성찰 일기" required />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-green" type="submit">세션 생성하기</button>
+            <button id="cancel-new-session-btn" class="btn" type="button">취소</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">참여 학생 수</div>
+        <div class="kpi-value" id="kpi-students">0명</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">누적 수학 성찰</div>
+        <div class="kpi-value" id="kpi-reflections">0건</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">평균 이해도</div>
+        <div class="kpi-value" id="kpi-understanding">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">스타디움 대전</div>
+        <div class="kpi-value" id="kpi-battles">0회</div>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-tch-tab="feed" type="button">📊 실시간 성찰 피드</button>
+      <button class="sub-tab" data-tch-tab="students" type="button">👾 학생 &amp; 도감 현황</button>
+      <button class="sub-tab" data-tch-tab="battles" type="button">⚔️ 스타디움 대전 로그</button>
+      <button class="sub-tab" data-tch-tab="export" type="button">📥 엑셀 통합 리포트</button>
+    </div>
+
+    <!-- Teacher Tab 1: Reflections Feed -->
+    <div id="tch-panel-feed" class="rpg-window">
+      <div class="rpg-header">
+        <span>실시간 수학 성찰 트래킹 &amp; 도장 피드백</span>
+        <select id="tch-filter-mistake" style="width:auto;padding:4px 8px;font-size:12px;">
+          <option value="ALL">전체 오답/성찰 유형</option>
+        </select>
+      </div>
+      <div class="rpg-body">
+        <div id="tch-feed-list" class="feed-list"></div>
+      </div>
+    </div>
+
+    <!-- Teacher Tab 2: Students -->
+    <div id="tch-panel-students" class="rpg-window hidden">
+      <div class="rpg-header"><span>참여 학생 &amp; 포켓몬 성장 현황</span></div>
+      <div class="rpg-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>학번</th>
+                <th>이름</th>
+                <th>파트너</th>
+                <th>레벨 / EXP</th>
+                <th>포켓볼</th>
+                <th>수집 도감</th>
+              </tr>
+            </thead>
+            <tbody id="tch-students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Tab 3: Battles -->
+    <div id="tch-panel-battles" class="rpg-window hidden">
+      <div class="rpg-header"><span>스타디움 수학 대전 결과 로그</span></div>
+      <div class="rpg-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>시간</th>
+                <th>학생</th>
+                <th>출전포켓몬</th>
+                <th>보스</th>
+                <th>문제</th>
+                <th>결과</th>
+              </tr>
+            </thead>
+            <tbody id="tch-battles-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Tab 4: Export -->
+    <div id="tch-panel-export" class="rpg-window hidden">
+      <div class="rpg-header"><span>엑셀 통합 리포트 다운로드</span></div>
+      <div class="rpg-body">
+        <p style="margin-top:0;font-size:14px;line-height:1.6;">
+          현재 선택된 세션의 <strong>수학 성찰 기록</strong>, <strong>학생 도감 현황</strong>, <strong>스타디움 대전 로그</strong>를 한 번에 엑셀(.xlsx) 또는 CSV 파일로 내려받을 수 있습니다.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button id="export-xlsx-btn" class="btn btn-green btn-lg" type="button">📊 엑셀 통합 리포트(.xlsx) 다운로드</button>
+          <button id="export-csv-btn" class="btn btn-blue btn-lg" type="button">📄 성찰 기록(.csv) 다운로드</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
