@@ -6,6 +6,7 @@ import {
   getPokemonById,
   getPokemonSprite,
   getPokemonFallbackSvg,
+  getSquirtleStampSvg,
   generateMathQuiz
 } from './pokemon.js';
 import * as store from './store.js';
@@ -18,9 +19,11 @@ const state = {
   activeSession: null,
   student: null,
   studentReflections: [],
+  studentStamps: [],
   teacherStudents: [],
   teacherReflections: [],
   teacherBattles: [],
+  teacherStamps: [],
   selectedMistake: MISTAKE_REASONS[0],
   currentQuiz: null
 };
@@ -138,8 +141,60 @@ async function enterStudentDashboard(session, student) {
   renderTopBar();
   showView('student');
   renderStudentPartner();
-  await loadStudentReflections();
+  await Promise.all([loadStudentReflections(), loadStudentStamps()]);
   loadNewQuiz();
+}
+
+async function loadStudentStamps() {
+  const stamps = await store.listStudentStamps(state.student.id);
+  state.studentStamps = stamps;
+  renderStudentStampBoard();
+}
+
+function renderStudentStampBoard() {
+  const stamps = state.studentStamps || [];
+  const bySlot = new Map(stamps.map((s) => [Number(s.slot_number), s]));
+  $('stu-stamp-count').textContent = stamps.length;
+  $('stu-stamp-progress').textContent = `${stamps.length} / 20`;
+
+  const milestones = [5, 10, 15, 20];
+  $('stu-stamp-milestones').innerHTML = milestones
+    .map((m) => {
+      const reached = stamps.length >= m;
+      return `<span class="pill-badge" style="margin:0;background:${reached ? '#bbf7d0' : '#f3f4f6'};color:${reached ? '#166534' : '#6b7280'};">
+        ${reached ? '✅' : '🔒'} ${m}도장 달성
+      </span>`;
+    })
+    .join('');
+
+  let html = '';
+  for (let i = 1; i <= 20; i++) {
+    const s = bySlot.get(i);
+    if (s) {
+      html += `
+        <div class="stamp-slot stamped" title="${escapeHtml(s.reason)}">
+          <img src="${getSquirtleStampSvg(i, s.stamp_style)}" alt="꼬북이 도장 #${i}" />
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="stamp-slot">
+          <div class="stamp-slot-num">${i}</div>
+          <div class="stamp-slot-hint">꼬북이</div>
+        </div>
+      `;
+    }
+  }
+  $('stu-stamp-board').innerHTML = html;
+
+  $('stu-stamp-log').innerHTML = stamps.length
+    ? `<strong>최근 받은 꼬북이 도장:</strong> ` +
+      stamps
+        .slice(-5)
+        .reverse()
+        .map((s) => `<span class="pill-badge" style="margin:4px 4px 0 0;background:#e0f2fe;">#${s.slot_number} ${escapeHtml(s.reason)}</span>`)
+        .join('')
+    : '<span style="color:var(--muted);">아직 받은 꼬북이 도장이 없습니다. 수학 성찰 일기를 작성하면 첫 도장이 찍혀요!</span>';
 }
 
 function renderStudentPartner() {
@@ -339,14 +394,16 @@ function renderTeacherEmpty() {
 
 async function loadTeacherSessionData() {
   if (!state.activeSession) return;
-  const [students, reflections, battles] = await Promise.all([
+  const [students, reflections, battles, stamps] = await Promise.all([
     store.listSessionStudents(state.activeSession.id),
     store.listSessionReflections(state.activeSession.id),
-    store.listSessionBattles(state.activeSession.id)
+    store.listSessionBattles(state.activeSession.id),
+    store.listSessionStamps(state.activeSession.id)
   ]);
   state.teacherStudents = students;
   state.teacherReflections = reflections;
   state.teacherBattles = battles;
+  state.teacherStamps = stamps;
 
   $('kpi-students').textContent = `${students.length}명`;
   $('kpi-reflections').textContent = `${reflections.length}건`;
@@ -357,8 +414,50 @@ async function loadTeacherSessionData() {
   $('kpi-battles').textContent = `${battles.length}회`;
 
   renderTeacherFeed();
+  renderTeacherStampManager();
   renderTeacherStudents();
   renderTeacherBattles();
+}
+
+function renderTeacherStampManager() {
+  const sel = $('tch-stamp-student-select');
+  const prevVal = sel.value;
+  if (!state.teacherStudents.length) {
+    sel.innerHTML = '<option value="">참여한 학생이 없습니다.</option>';
+    $('tch-stamp-board').innerHTML = '<p style="color:var(--muted);">학생이 입장하면 여기서 꼬북이 도장판을 관리할 수 있습니다.</p>';
+    $('tch-stamp-student-count').textContent = '0 / 20';
+    return;
+  }
+  sel.innerHTML = state.teacherStudents
+    .map((s) => `<option value="${s.id}">${s.grade}-${s.class_num} ${s.student_num}번 ${escapeHtml(s.name)}</option>`)
+    .join('');
+  if (prevVal && state.teacherStudents.some((s) => s.id === prevVal)) {
+    sel.value = prevVal;
+  }
+  const targetId = sel.value;
+  const stuStamps = (state.teacherStamps || []).filter((st) => st.student_id === targetId);
+  const bySlot = new Map(stuStamps.map((s) => [Number(s.slot_number), s]));
+  $('tch-stamp-student-count').textContent = `${stuStamps.length} / 20`;
+
+  let html = '';
+  for (let i = 1; i <= 20; i++) {
+    const s = bySlot.get(i);
+    if (s) {
+      html += `
+        <button type="button" class="stamp-slot interactive stamped tch-stamp-slot" data-slot="${i}" title="클릭하여 도장 취소 (${escapeHtml(s.reason)})">
+          <img src="${getSquirtleStampSvg(i, s.stamp_style)}" alt="꼬북이 도장 #${i}" />
+        </button>
+      `;
+    } else {
+      html += `
+        <button type="button" class="stamp-slot interactive tch-stamp-slot" data-slot="${i}" title="클릭하여 ${i}번 칸에 꼬북이 도장 찍기">
+          <div class="stamp-slot-num">${i}</div>
+          <div class="stamp-slot-hint">+ 찍기</div>
+        </button>
+      `;
+    }
+  }
+  $('tch-stamp-board').innerHTML = html;
 }
 
 function renderTeacherFeed() {
@@ -592,7 +691,7 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       const target = btn.dataset.stuTab;
       document.querySelectorAll('[data-stu-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-      ['write', 'dex', 'stadium'].forEach((p) => {
+      ['write', 'stamps', 'dex', 'stadium'].forEach((p) => {
         $(`stu-panel-${p}`).classList.toggle('hidden', p !== target);
       });
     });
@@ -615,8 +714,8 @@ function bindEvents() {
       state.student = updatedStudent;
       $('reflection-form').reset();
       renderStudentPartner();
-      await loadStudentReflections();
-      showToast('⚡ 수학 성찰이 저장되었습니다! (+30 EXP, +1 포켓볼)');
+      await Promise.all([loadStudentReflections(), loadStudentStamps()]);
+      showToast('⚡ 수학 성찰 저장! (+30 EXP, +1 포켓볼, +1 🐢꼬북이 도장)');
     } catch (err) {
       showToast(err.message);
     }
@@ -654,10 +753,57 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       const target = btn.dataset.tchTab;
       document.querySelectorAll('[data-tch-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-      ['feed', 'students', 'battles', 'export'].forEach((p) => {
+      ['feed', 'stamps', 'students', 'battles', 'export'].forEach((p) => {
         $(`tch-panel-${p}`).classList.toggle('hidden', p !== target);
       });
     });
+  });
+
+  $('tch-stamp-student-select').addEventListener('change', renderTeacherStampManager);
+
+  $('tch-stamp-next-btn').addEventListener('click', async () => {
+    const studentId = $('tch-stamp-student-select').value;
+    if (!studentId || !state.activeSession) return;
+    try {
+      const added = await store.addNextSquirtleStamp({
+        sessionId: state.activeSession.id,
+        studentId,
+        stampStyle: $('tch-stamp-style').value,
+        reason: $('tch-stamp-reason').value || '선생님 수학 칭찬 도장!'
+      });
+      if (!added) {
+        showToast('이미 20칸 도장판이 모두 채워졌습니다!');
+        return;
+      }
+      await loadTeacherSessionData();
+      showToast(`🐢 ${added.slot_number}번 칸에 꼬북이 도장을 찍었습니다!`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('tch-stamp-board').addEventListener('click', async (e) => {
+    const slotBtn = e.target.closest('.tch-stamp-slot');
+    if (!slotBtn || !state.activeSession) return;
+    const studentId = $('tch-stamp-student-select').value;
+    if (!studentId) return;
+    try {
+      const res = await store.toggleSquirtleStamp({
+        sessionId: state.activeSession.id,
+        studentId,
+        slotNumber: Number(slotBtn.dataset.slot),
+        stampStyle: $('tch-stamp-style').value,
+        reason: $('tch-stamp-reason').value || '선생님 수학 칭찬 도장!'
+      });
+      await loadTeacherSessionData();
+      showToast(
+        res.action === 'added'
+          ? `🐢 ${res.stamp.slot_number}번 칸에 꼬북이 도장을 찍었습니다!`
+          : `🗑️ ${res.slotNumber}번 칸 도장을 취소했습니다.`
+      );
+    } catch (err) {
+      showToast(err.message);
+    }
   });
 
   $('tch-session-select').addEventListener('change', async (e) => {
