@@ -264,6 +264,10 @@ async function loadStudentReflections() {
   const list = await store.listStudentReflections(state.student.id);
   state.studentReflections = list;
   $('stu-ref-count').textContent = `${list.length}건`;
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const weeklyCount = list.filter((r) => new Date(r.created_at).getTime() >= oneWeekAgo).length;
+  const weeklyEl = $('stu-weekly-count');
+  if (weeklyEl) weeklyEl.textContent = Math.min(weeklyCount, 5);
   const el = $('stu-ref-list');
   if (!list.length) {
     el.innerHTML = '<p style="color:var(--muted);margin:0;">아직 작성한 수학 성찰이 없습니다. 첫 성찰을 남겨보세요!</p>';
@@ -550,7 +554,10 @@ function renderTeacherFeed() {
         <div class="reflection-card">
           <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <strong>${stu.grade || ''}-${stu.class_num || ''} ${stu.student_num || ''}번 ${escapeHtml(stu.name || '학생')} · 📘 ${escapeHtml(r.math_unit)}</strong>
-            <span style="font-size:12px;color:var(--muted);">${new Date(r.created_at).toLocaleString('ko-KR')}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:12px;color:var(--muted);">${new Date(r.created_at).toLocaleString('ko-KR')}</span>
+              <button class="btn btn-sm btn-red delete-ref-btn" data-ref-id="${r.id}" type="button">삭제</button>
+            </div>
           </div>
           <div style="font-size:12px;margin-bottom:8px;">
             <span class="pill-badge" style="margin:0 6px 0 0;padding:2px 8px;">${escapeHtml(r.mistake_reason)}</span>
@@ -574,12 +581,14 @@ function renderTeacherStudents() {
     .map((s) => {
       const poke = getPokemonById(s.partner_pokemon_id);
       const count = Array.isArray(s.collection) ? s.collection.length : 1;
+      const stampCount = (state.teacherStamps || []).filter((st) => st.student_id === s.id).length;
       return `
         <tr>
           <td>${s.grade}-${s.class_num} ${s.student_num}번</td>
           <td><strong>${escapeHtml(s.name)}</strong></td>
           <td>${escapeHtml(poke.name)}</td>
           <td>LV.${s.level || 1} (${s.exp || 0} EXP)</td>
+          <td>🐢 ${stampCount} / 30</td>
           <td>${s.pokeballs || 0}개</td>
           <td>${count} / ${POKEMON_DEX.length}</td>
         </tr>
@@ -633,16 +642,20 @@ function exportXlsx() {
       교사피드백: r.teacher_feedback || ''
     };
   });
-  const stuRows = state.teacherStudents.map((s) => ({
-    학년: s.grade,
-    반: s.class_num,
-    번호: s.student_num,
-    이름: s.name,
-    레벨: s.level,
-    경험치: s.exp,
-    포켓볼: s.pokeballs,
-    수집포켓몬수: Array.isArray(s.collection) ? s.collection.length : 1
-  }));
+  const stuRows = state.teacherStudents.map((s) => {
+    const stampCount = (state.teacherStamps || []).filter((st) => st.student_id === s.id).length;
+    return {
+      학년: s.grade,
+      반: s.class_num,
+      번호: s.student_num,
+      이름: s.name,
+      레벨: s.level,
+      경험치: s.exp,
+      꼬북이도장: `${stampCount} / 30`,
+      포켓볼: s.pokeballs,
+      수집포켓몬수: Array.isArray(s.collection) ? s.collection.length : 1
+    };
+  });
   const battleRows = state.teacherBattles.map((b) => ({
     일시: new Date(b.created_at).toLocaleString('ko-KR'),
     학생: b.student_name,
@@ -651,10 +664,19 @@ function exportXlsx() {
     수학문제: b.math_question,
     결과: b.is_victory ? '승리' : '패배'
   }));
+  const stuMap = new Map(state.teacherStudents.map((s) => [s.id, `${s.grade}-${s.class_num} ${s.name}`]));
+  const stampRows = (state.teacherStamps || []).map((st) => ({
+    일시: new Date(st.created_at).toLocaleString('ko-KR'),
+    학생: stuMap.get(st.student_id) || '',
+    도장번호: st.slot_number,
+    종류: st.stamp_style === 'squirtle_cool' ? '선글라스 꼬북이' : '기본 꼬북이',
+    사유: st.reason
+  }));
 
   window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(refRows), '수학성찰기록');
   window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(stuRows), '학생도감현황');
   window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(battleRows), '스타디움로그');
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(stampRows), '꼬북이도장판로그');
   window.XLSX.writeFile(wb, `poke-math-report-${state.activeSession.code}.xlsx`);
   showToast('엑셀 통합 리포트(.xlsx)가 다운로드되었습니다.');
 }
@@ -764,6 +786,11 @@ function bindEvents() {
     });
   });
 
+  $('ref-text').addEventListener('input', (e) => {
+    const cc = $('ref-char-count');
+    if (cc) cc.textContent = `${e.target.value.length}자`;
+  });
+
   $('reflection-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -780,6 +807,8 @@ function bindEvents() {
       });
       state.student = updatedStudent;
       $('reflection-form').reset();
+      const cc = $('ref-char-count');
+      if (cc) cc.textContent = '0자';
       renderStudentPartner();
       await Promise.all([loadStudentReflections(), loadStudentStamps()]);
       showToast('⚡ 수학 성찰 저장! (+30 EXP, +1 포켓볼, +1 🐢꼬북이 도장)');
@@ -894,6 +923,26 @@ function bindEvents() {
   $('open-new-session-btn').addEventListener('click', () => $('new-session-form').classList.remove('hidden'));
   $('cancel-new-session-btn').addEventListener('click', () => $('new-session-form').classList.add('hidden'));
 
+  $('gen-sess-code-btn').addEventListener('click', () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'MATH';
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    $('new-sess-code').value = code;
+  });
+
+  $('delete-session-btn').addEventListener('click', async () => {
+    if (!state.activeSession) return;
+    if (!confirm(`[${state.activeSession.code}] 세션을 삭제하면 해당 세션의 성찰 및 도장 기록도 함께 삭제됩니다. 계속할까요?`)) return;
+    try {
+      await store.deleteSession(state.activeSession.id);
+      state.activeSession = null;
+      await refreshTeacherSessions();
+      showToast('세션이 삭제되었습니다.');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
   $('new-session-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -917,6 +966,14 @@ function bindEvents() {
   $('tch-filter-mistake').addEventListener('change', renderTeacherFeed);
 
   $('tch-feed-list').addEventListener('click', async (e) => {
+    const delRefBtn = e.target.closest('.delete-ref-btn');
+    if (delRefBtn) {
+      if (!confirm('이 성찰 기록을 삭제할까요?')) return;
+      await store.deleteReflection(delRefBtn.dataset.refId);
+      await loadTeacherSessionData();
+      showToast('성찰 기록이 삭제되었습니다.');
+      return;
+    }
     const stampBtn = e.target.closest('.stamp-btn');
     if (stampBtn) {
       const refId = stampBtn.dataset.refId;
