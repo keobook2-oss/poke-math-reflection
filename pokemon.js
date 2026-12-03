@@ -14,8 +14,27 @@ export const POKEMON_DEX = [
   { id: 149, name: '망나뇽', type: '드래곤', role: '응용 비행', rarity: 'EPIC', desc: '단원 통합 응용 문제를 거침없이 돌파합니다.' },
   { id: 445, name: '한카리아스', type: '드래곤', role: '킬러 분쇄', rarity: 'EPIC', desc: '고난도 심화 문항을 정면 돌파하는 에이스!' },
   { id: 150, name: '뮤츠', type: '에스퍼', role: '초월 증명', rarity: 'LEGEND', desc: '수학적 증명과 추상화 능력이 극대화된 전설!' },
-  { id: 384, name: '레쿠쟈', type: '드래곤', role: '무한 사고', rarity: 'LEGEND', desc: '수학의 모든 영역을 아우르는 최강의 파트너!' }
+  { id: 384, name: '레쿠쟈', type: '드래곤', role: '무한 사고', rarity: 'LEGEND', desc: '수학의 모든 영역을 아우르는 최강의 파트너!' },
+  { id: 26, name: '라이츄', type: '전기', role: '초고속 암산', rarity: 'RARE', desc: '피카츄가 진화해 번개처럼 빠르게 식을 세웁니다!' },
+  { id: 2, name: '이상해풀', type: '풀', role: '개념 줄기', rarity: 'RARE', desc: '기초 개념을 탄탄히 연결해 응용력을 키웁니다!' },
+  { id: 3, name: '이상해꽃', type: '풀', role: '개념 만개', rarity: 'EPIC', desc: '모든 수학 개념이 하나의 꽃으로 피어났습니다!' },
+  { id: 5, name: '리자드', type: '불꽃', role: '열정 돌파', rarity: 'RARE', desc: '어려운 서술형 문제도 거침없이 파고듭니다!' },
+  { id: 6, name: '리자몽', type: '불꽃', role: '킬러 화염', rarity: 'EPIC', desc: '최고난도 문항을 불꽃처럼 녹여버리는 에이스!' },
+  { id: 8, name: '어니부기', type: '물', role: '정밀 검산', rarity: 'RARE', desc: '꼬부기가 진화해 단 하나의 계산 실수도 놓치지 않습니다!' },
+  { id: 9, name: '거북왕', type: '물', role: '완벽 수호', rarity: 'EPIC', desc: '어떤 함정 문제 앞에서도 흔들리지 않는 완벽한 검산!' },
+  { id: 134, name: '샤미드', type: '물', role: '유연한 사고', rarity: 'RARE', desc: '물처럼 유연하게 다양한 풀이법을 떠올립니다!' }
 ];
+
+export const EVOLUTION_MAP = {
+  25: { to: 26, reqLevel: 3 },
+  1: { to: 2, reqLevel: 3 },
+  2: { to: 3, reqLevel: 5 },
+  4: { to: 5, reqLevel: 3 },
+  5: { to: 6, reqLevel: 5 },
+  7: { to: 8, reqLevel: 3 },
+  8: { to: 9, reqLevel: 5 },
+  133: { to: 134, reqLevel: 3 }
+};
 
 export function getPokemonSprite(id) {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;

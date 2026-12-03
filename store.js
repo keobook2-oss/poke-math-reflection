@@ -110,6 +110,18 @@ export async function deleteSession(sessionId) {
   if (error) throw new Error(error.message);
 }
 
+export async function toggleSessionActive(sessionId, isActive) {
+  const sb = getClient();
+  const { data, error } = await sb
+    .from('poke_math_sessions')
+    .update({ is_active: Boolean(isActive) })
+    .eq('id', sessionId)
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function deleteReflection(reflectionId) {
   const sb = getClient();
   const { error } = await sb
@@ -219,10 +231,12 @@ export async function submitReflection({
   const newExp = (student.exp || 0) + expEarned;
   const newLevel = Math.floor(newExp / 50) + 1;
   const newPokeballs = (student.pokeballs || 0) + 1;
+  const newCoins = (student.coins ?? 50) + 30;
   const updatedStudent = await updateStudent(student.id, {
     exp: newExp,
     level: newLevel,
-    pokeballs: newPokeballs
+    pokeballs: newPokeballs,
+    coins: newCoins
   });
 
   // Automatically award +1 Squirtle praise stamp for submitting a math reflection
@@ -410,9 +424,11 @@ export async function recordBattle({
 
   const newExp = (student.exp || 0) + expGained;
   const newLevel = Math.floor(newExp / 50) + 1;
+  const newCoins = (student.coins ?? 50) + (isVictory ? 20 : 5);
   const updatedStudent = await updateStudent(student.id, {
     exp: newExp,
-    level: newLevel
+    level: newLevel,
+    coins: newCoins
   });
 
   return { battle, updatedStudent };
@@ -480,4 +496,23 @@ export async function deleteSessionQuiz(quizId) {
     .delete()
     .eq('id', quizId);
   if (error) throw new Error(error.message);
+}
+
+export async function giveAllStudentsStamp({
+  sessionId,
+  students,
+  reason = '선생님 전체 칭찬 도장!',
+  stampStyle = 'squirtle_cool'
+}) {
+  let count = 0;
+  for (const s of students) {
+    const res = await addNextSquirtleStamp({
+      sessionId,
+      studentId: s.id,
+      reason,
+      stampStyle
+    });
+    if (res) count += 1;
+  }
+  return count;
 }
