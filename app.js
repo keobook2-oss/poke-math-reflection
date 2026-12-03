@@ -3,6 +3,7 @@ import {
   MATH_UNITS_PRESET,
   MISTAKE_REASONS,
   TEACHER_STAMPS,
+  STADIUM_BOSSES,
   getPokemonById,
   getPokemonSprite,
   getPokemonFallbackSvg,
@@ -20,10 +21,12 @@ const state = {
   student: null,
   studentReflections: [],
   studentStamps: [],
+  studentQuizzes: [],
   teacherStudents: [],
   teacherReflections: [],
   teacherBattles: [],
   teacherStamps: [],
+  teacherQuizzes: [],
   selectedMistake: MISTAKE_REASONS[0],
   currentQuiz: null
 };
@@ -109,6 +112,13 @@ function initFormOptions() {
     opt.textContent = m;
     filterSelect.appendChild(opt);
   });
+
+  const bossSelect = $('quiz-boss-select');
+  if (bossSelect) {
+    bossSelect.innerHTML = STADIUM_BOSSES.map(
+      (b) => `<option value="${b.id}" data-name="${escapeHtml(b.name)}">${escapeHtml(b.name)} (${b.level} · ${escapeHtml(b.unit)})</option>`
+    ).join('');
+  }
 }
 
 // Auth UI
@@ -141,7 +151,12 @@ async function enterStudentDashboard(session, student) {
   renderTopBar();
   showView('student');
   renderStudentPartner();
-  await Promise.all([loadStudentReflections(), loadStudentStamps()]);
+  const [, , quizzes] = await Promise.all([
+    loadStudentReflections(),
+    loadStudentStamps(),
+    store.listSessionQuizzes(session.id)
+  ]);
+  state.studentQuizzes = quizzes;
   loadNewQuiz();
 }
 
@@ -304,7 +319,29 @@ async function handleGacha() {
 
 // Math Stadium
 function loadNewQuiz() {
-  const quiz = generateMathQuiz();
+  let quiz;
+  if (state.studentQuizzes && state.studentQuizzes.length > 0) {
+    const picked = state.studentQuizzes[Math.floor(Math.random() * state.studentQuizzes.length)];
+    const bossObj = STADIUM_BOSSES.find((b) => b.id === Number(picked.boss_id)) || {
+      id: picked.boss_id,
+      name: picked.boss_name,
+      level: 'TEACHER'
+    };
+    const choices = [picked.choice_1, picked.choice_2, picked.choice_3, picked.choice_4];
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    quiz = {
+      boss: bossObj,
+      question: `[선생님 출제] ${picked.question}`,
+      choices,
+      answer: picked.answer,
+      hint: picked.hint || '배운 개념을 차근차근 적용해 보세요!'
+    };
+  } else {
+    quiz = generateMathQuiz();
+  }
   state.currentQuiz = quiz;
   const partner = getPokemonById(state.student.partner_pokemon_id);
   const myImg = $('battle-my-img');
@@ -394,16 +431,18 @@ function renderTeacherEmpty() {
 
 async function loadTeacherSessionData() {
   if (!state.activeSession) return;
-  const [students, reflections, battles, stamps] = await Promise.all([
+  const [students, reflections, battles, stamps, quizzes] = await Promise.all([
     store.listSessionStudents(state.activeSession.id),
     store.listSessionReflections(state.activeSession.id),
     store.listSessionBattles(state.activeSession.id),
-    store.listSessionStamps(state.activeSession.id)
+    store.listSessionStamps(state.activeSession.id),
+    store.listSessionQuizzes(state.activeSession.id)
   ]);
   state.teacherStudents = students;
   state.teacherReflections = reflections;
   state.teacherBattles = battles;
   state.teacherStamps = stamps;
+  state.teacherQuizzes = quizzes;
 
   $('kpi-students').textContent = `${students.length}명`;
   $('kpi-reflections').textContent = `${reflections.length}건`;
@@ -416,7 +455,35 @@ async function loadTeacherSessionData() {
   renderTeacherFeed();
   renderTeacherStampManager();
   renderTeacherStudents();
+  renderTeacherQuizzes();
   renderTeacherBattles();
+}
+
+function renderTeacherQuizzes() {
+  const list = state.teacherQuizzes || [];
+  $('tch-quiz-count').textContent = `${list.length}문제`;
+  const el = $('tch-quiz-list');
+  if (!list.length) {
+    el.innerHTML = '<p style="color:var(--muted);margin:0;">아직 선생님이 등록한 문제가 없습니다. 등록하지 않으면 기본 수학 문제가 자동 출제됩니다.</p>';
+    return;
+  }
+  el.innerHTML = list
+    .map(
+      (q) => `
+      <div class="reflection-card" style="padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong>👾 ${escapeHtml(q.boss_name)} · ${escapeHtml(q.question)}</strong>
+          <button class="btn btn-sm btn-red delete-quiz-btn" data-quiz-id="${q.id}" type="button">삭제</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          보기: ${[q.choice_1, q.choice_2, q.choice_3, q.choice_4].map((c) => escapeHtml(c)).join(' / ')}
+          · <strong style="color:var(--green);">정답: ${escapeHtml(q.answer)}</strong>
+          ${q.hint ? ` · 힌트: ${escapeHtml(q.hint)}` : ''}
+        </div>
+      </div>
+    `
+    )
+    .join('');
 }
 
 function renderTeacherStampManager() {
@@ -878,6 +945,49 @@ function bindEvents() {
 
   $('export-xlsx-btn').addEventListener('click', exportXlsx);
   $('export-csv-btn').addEventListener('click', exportCsv);
+
+  $('quiz-create-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.activeSession) return;
+    try {
+      const bossSelect = $('quiz-boss-select');
+      const bossId = bossSelect.value;
+      const bossName = bossSelect.options[bossSelect.selectedIndex]?.dataset?.name || '근의 공식 뮤츠';
+      const choices = [
+        $('quiz-choice-1').value,
+        $('quiz-choice-2').value,
+        $('quiz-choice-3').value,
+        $('quiz-choice-4').value
+      ];
+      const answerIdx = Number($('quiz-answer-index').value);
+      await store.createSessionQuiz({
+        sessionId: state.activeSession.id,
+        bossId,
+        bossName,
+        question: $('quiz-question-input').value,
+        choices,
+        answer: choices[answerIdx],
+        hint: $('quiz-hint-input').value
+      });
+      $('quiz-create-form').reset();
+      await loadTeacherSessionData();
+      showToast('⚔️ 스타디움 문제가 등록되었습니다!');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('tch-quiz-list').addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('.delete-quiz-btn');
+    if (!delBtn) return;
+    try {
+      await store.deleteSessionQuiz(delBtn.dataset.quizId);
+      await loadTeacherSessionData();
+      showToast('문제가 삭제되었습니다.');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
 }
 
 // Boot
