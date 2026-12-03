@@ -188,9 +188,13 @@
           <div class="pill-badge" style="margin:0;background:#14532d;color:#86efac;border-color:#22c55e;">
             🎯 주간 목표: <strong id="stu-weekly-count">0</strong> / 5회
           </div>
+          <div class="pill-badge" style="margin:0;background:#312e81;color:#c7d2fe;border-color:#818cf8;">
+            🪙 코인: <strong id="stu-coin-count">50</strong>
+          </div>
           <div class="pill-badge" style="margin:0;background:#422006;color:#fde047;border-color:#facc15;">
             🔴 보유 포켓볼: <strong id="stu-pokeball-count">1</strong>개
           </div>
+          <button id="stu-evolve-btn" class="btn btn-yellow hidden" type="button">✨ 진화하기!</button>
           <button id="stu-gacha-btn" class="btn btn-red" type="button">포켓볼 뽑기!</button>
         </div>
       </div>
@@ -201,6 +205,7 @@
       <button class="sub-tab" data-stu-tab="stamps" type="button">🐢 꼬북이 칭찬 도장판</button>
       <button class="sub-tab" data-stu-tab="dex" type="button">📖 내 성찰 &amp; 도감</button>
       <button class="sub-tab" data-stu-tab="stadium" type="button">⚔️ 수학 스타디움</button>
+      <button class="sub-tab" data-stu-tab="market" type="button">🏆 랭킹 &amp; 상점</button>
     </div>
 
     <!-- Student Tab 1: Write Reflection -->
@@ -307,8 +312,14 @@
     <!-- Student Tab 3: Math Stadium -->
     <div id="stu-panel-stadium" class="rpg-window hidden">
       <div class="rpg-header">
-        <span>⚔️ 수학 스타디움 보스전 (승리 시 +25 EXP!)</span>
-        <button id="new-quiz-btn" class="btn btn-sm btn-yellow" type="button">새 문제 도전</button>
+        <span>⚔️ 수학 스타디움 대전 (승리 시 +25 EXP, +20 코인!)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="battle-mode-select" style="width:auto;padding:4px 8px;font-size:12px;">
+            <option value="boss">👾 보스 몬스터 대전</option>
+            <option value="friend">🤝 우리 반 친구 포켓몬 대결</option>
+          </select>
+          <button id="new-quiz-btn" class="btn btn-sm btn-yellow" type="button">새 문제 도전</button>
+        </div>
       </div>
       <div class="rpg-body">
         <div class="stadium-arena">
@@ -334,6 +345,58 @@
         <div id="battle-result-msg" style="margin-top:14px;font-weight:800;"></div>
       </div>
     </div>
+
+    <!-- Student Tab 4: Class Leaderboard & Pokemon Shop -->
+    <div id="stu-panel-market" class="hidden">
+      <div class="rpg-window" style="margin-bottom:20px;">
+        <div class="rpg-header">
+          <span>🛒 포켓몬 수학 상점 (성찰·스타디움으로 모은 코인 사용)</span>
+          <span id="stu-shop-coins">보유: 50 코인</span>
+        </div>
+        <div class="rpg-body">
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi-card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:6px;">🔴 몬스터볼 (+1 뽑기)</div>
+              <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">새로운 수학 포켓몬을 뽑을 수 있는 포켓볼 1개</p>
+              <button class="btn btn-sm btn-blue shop-buy-btn" data-item="pokeball" type="button">30 코인으로 구매</button>
+            </div>
+            <div class="kpi-card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:6px;">🍬 이상한사탕 (+25 EXP)</div>
+              <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">파트너 포켓몬의 경험치를 즉시 25 올려줍니다</p>
+              <button class="btn btn-sm btn-green shop-buy-btn" data-item="candy" type="button">40 코인으로 구매</button>
+            </div>
+            <div class="kpi-card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:6px;">🟣 마스터볼 (RARE+ 확정)</div>
+              <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">RARE / EPIC / LEGEND 포켓몬 중 1마리 즉시 해금!</p>
+              <button class="btn btn-sm btn-yellow shop-buy-btn" data-item="masterball" type="button">80 코인으로 구매</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rpg-window">
+        <div class="rpg-header">
+          <span>🏆 우리 반 트레이너 랭킹</span>
+          <button id="refresh-ranking-btn" class="btn btn-sm" type="button">🔄 새로고침</button>
+        </div>
+        <div class="rpg-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>순위</th>
+                  <th>트레이너</th>
+                  <th>파트너 포켓몬</th>
+                  <th>레벨 / EXP</th>
+                  <th>수집 도감</th>
+                </tr>
+              </thead>
+              <tbody id="stu-ranking-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 4. TEACHER DASHBOARD -->
@@ -352,6 +415,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="copy-session-code-btn" class="btn btn-blue" type="button">📋 세션 코드 복사</button>
             <button id="refresh-teacher-btn" class="btn" type="button">🔄 새로고침</button>
+            <button id="toggle-session-active-btn" class="btn btn-yellow" type="button">🔒 세션 마감</button>
             <button id="delete-session-btn" class="btn btn-red" type="button">🗑️ 세션 삭제</button>
           </div>
         </div>
@@ -457,8 +521,9 @@
             <input id="tch-stamp-reason" type="text" value="선생님 수학 칭찬 도장!" placeholder="예) 서술형 풀이 논리 최고!" />
           </div>
         </div>
-        <div style="margin-bottom:12px;">
-          <button id="tch-stamp-next-btn" class="btn btn-blue" type="button">🐢 다음 빈 칸에 꼬북이 도장 찍어주기</button>
+        <div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="tch-stamp-next-btn" class="btn btn-blue" type="button">🐢 선택한 학생 다음 칸에 도장 찍기</button>
+          <button id="tch-stamp-all-btn" class="btn btn-green" type="button">🎉 우리 반 전체 학생 도장 1칸씩 주기</button>
         </div>
         <div id="tch-stamp-board" class="stamp-board-grid"></div>
       </div>
@@ -479,6 +544,7 @@
                 <th>꼬북이 도장</th>
                 <th>포켓볼</th>
                 <th>수집 도감</th>
+                <th>보너스 지급</th>
               </tr>
             </thead>
             <tbody id="tch-students-tbody"></tbody>
