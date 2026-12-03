@@ -1,6 +1,7 @@
 import {
   POKEMON_DEX,
   MATH_UNITS_PRESET,
+  MATH_UNITS_BY_GRADE,
   MISTAKE_REASONS,
   TEACHER_STAMPS,
   STADIUM_BOSSES,
@@ -158,6 +159,14 @@ function toggleTeacherAuthMode() {
 }
 
 // Student Dashboard
+function renderReflectionUnitOptions() {
+  const unitSelect = $('ref-unit');
+  if (!unitSelect) return;
+  const gradeNum = Number(state.student?.grade);
+  const units = MATH_UNITS_BY_GRADE[gradeNum] || MATH_UNITS_PRESET;
+  unitSelect.innerHTML = units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+}
+
 async function enterStudentDashboard(session, student) {
   state.role = 'student';
   state.activeSession = session;
@@ -165,6 +174,7 @@ async function enterStudentDashboard(session, student) {
   localStorage.setItem('poke_math_auth', JSON.stringify({ role: 'student', sessionCode: session.code, student }));
   renderTopBar();
   showView('student');
+  renderReflectionUnitOptions();
   renderStudentPartner();
   const [, , quizzes, peers, logs, gym, challenges] = await Promise.all([
     loadStudentReflections(),
