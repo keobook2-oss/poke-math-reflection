@@ -101,6 +101,24 @@ export async function getSessionByCode(code) {
   return data;
 }
 
+export async function deleteSession(sessionId) {
+  const sb = getClient();
+  const { error } = await sb
+    .from('poke_math_sessions')
+    .delete()
+    .eq('id', sessionId);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteReflection(reflectionId) {
+  const sb = getClient();
+  const { error } = await sb
+    .from('poke_math_reflections')
+    .delete()
+    .eq('id', reflectionId);
+  if (error) throw new Error(error.message);
+}
+
 // Students
 export async function enterStudent({ sessionId, grade, classNum, studentNum, name }) {
   const sb = getClient();

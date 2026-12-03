@@ -185,6 +185,9 @@
           <div class="pill-badge" style="margin:0;background:#0c4a6e;color:#7dd3fc;border-color:#38bdf8;">
             🐢 꼬북이 도장: <strong id="stu-stamp-count">0</strong> / 30
           </div>
+          <div class="pill-badge" style="margin:0;background:#14532d;color:#86efac;border-color:#22c55e;">
+            🎯 주간 목표: <strong id="stu-weekly-count">0</strong> / 5회
+          </div>
           <div class="pill-badge" style="margin:0;background:#422006;color:#fde047;border-color:#facc15;">
             🔴 보유 포켓볼: <strong id="stu-pokeball-count">1</strong>개
           </div>
@@ -248,7 +251,10 @@
           </div>
 
           <div>
-            <label class="field-label" for="ref-text">수학 성찰 일기 (풀이 과정, 깨달은 점, 실수한 이유 등)</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="field-label" for="ref-text">수학 성찰 일기 (풀이 과정, 깨달은 점, 실수한 이유 등)</label>
+              <span id="ref-char-count" style="font-size:12px;color:var(--sky);font-weight:700;">0자</span>
+            </div>
             <textarea id="ref-text" rows="4" placeholder="오늘 문제를 풀면서 어떤 점이 잘 되었고, 어떤 부분을 다시 확인해야 할지 자유롭게 적어보세요." required></textarea>
           </div>
 
@@ -346,6 +352,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="copy-session-code-btn" class="btn btn-blue" type="button">📋 세션 코드 복사</button>
             <button id="refresh-teacher-btn" class="btn" type="button">🔄 새로고침</button>
+            <button id="delete-session-btn" class="btn btn-red" type="button">🗑️ 세션 삭제</button>
           </div>
         </div>
 
@@ -353,7 +360,10 @@
           <div class="form-row-3">
             <div>
               <label class="field-label" for="new-sess-code">세션 코드</label>
-              <input id="new-sess-code" type="text" placeholder="예) MATH301" required />
+              <div style="display:flex;gap:6px;">
+                <input id="new-sess-code" type="text" placeholder="예) MATH301" required />
+                <button id="gen-sess-code-btn" class="btn btn-sm btn-yellow" type="button">🎲 자동</button>
+              </div>
             </div>
             <div>
               <label class="field-label" for="new-sess-grade">대상 학년</label>
@@ -466,6 +476,7 @@
                 <th>이름</th>
                 <th>파트너</th>
                 <th>레벨 / EXP</th>
+                <th>꼬북이 도장</th>
                 <th>포켓볼</th>
                 <th>수집 도감</th>
               </tr>
