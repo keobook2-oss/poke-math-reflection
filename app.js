@@ -155,20 +155,20 @@ function renderStudentStampBoard() {
   const stamps = state.studentStamps || [];
   const bySlot = new Map(stamps.map((s) => [Number(s.slot_number), s]));
   $('stu-stamp-count').textContent = stamps.length;
-  $('stu-stamp-progress').textContent = `${stamps.length} / 20`;
+  $('stu-stamp-progress').textContent = `${stamps.length} / 30`;
 
-  const milestones = [5, 10, 15, 20];
+  const milestones = [5, 10, 15, 20, 25, 30];
   $('stu-stamp-milestones').innerHTML = milestones
     .map((m) => {
       const reached = stamps.length >= m;
-      return `<span class="pill-badge" style="margin:0;background:${reached ? '#bbf7d0' : '#f3f4f6'};color:${reached ? '#166534' : '#6b7280'};">
+      return `<span class="pill-badge" style="margin:0;background:${reached ? '#14532d' : '#1e293b'};color:${reached ? '#86efac' : '#94a3b8'};border-color:${reached ? '#22c55e' : '#334155'};">
         ${reached ? '✅' : '🔒'} ${m}도장 달성
       </span>`;
     })
     .join('');
 
   let html = '';
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= 30; i++) {
     const s = bySlot.get(i);
     if (s) {
       html += `
@@ -192,7 +192,7 @@ function renderStudentStampBoard() {
       stamps
         .slice(-5)
         .reverse()
-        .map((s) => `<span class="pill-badge" style="margin:4px 4px 0 0;background:#e0f2fe;">#${s.slot_number} ${escapeHtml(s.reason)}</span>`)
+        .map((s) => `<span class="pill-badge" style="margin:4px 4px 0 0;background:#0c4a6e;color:#7dd3fc;border-color:#38bdf8;">#${s.slot_number} ${escapeHtml(s.reason)}</span>`)
         .join('')
     : '<span style="color:var(--muted);">아직 받은 꼬북이 도장이 없습니다. 수학 성찰 일기를 작성하면 첫 도장이 찍혀요!</span>';
 }
@@ -270,7 +270,7 @@ async function loadStudentReflections() {
         ${r.next_goal ? `<div style="font-size:12px;color:var(--sky);font-weight:700;">🎯 다음 다짐: ${escapeHtml(r.next_goal)}</div>` : ''}
         ${
           r.stamp || r.teacher_feedback
-            ? `<div style="margin-top:10px;padding:8px 10px;background:#fefce8;border:1.5px solid var(--border);font-size:13px;">
+            ? `<div style="margin-top:10px;padding:8px 10px;background:#1e293b;color:#fde047;border:1.5px solid #facc15;font-size:13px;">
                 ${r.stamp ? `<strong>${escapeHtml(r.stamp)}</strong> ` : ''}
                 ${r.teacher_feedback ? `<span>선생님 피드백: ${escapeHtml(r.teacher_feedback)}</span>` : ''}
                </div>`
@@ -425,7 +425,7 @@ function renderTeacherStampManager() {
   if (!state.teacherStudents.length) {
     sel.innerHTML = '<option value="">참여한 학생이 없습니다.</option>';
     $('tch-stamp-board').innerHTML = '<p style="color:var(--muted);">학생이 입장하면 여기서 꼬북이 도장판을 관리할 수 있습니다.</p>';
-    $('tch-stamp-student-count').textContent = '0 / 20';
+    $('tch-stamp-student-count').textContent = '0 / 30';
     return;
   }
   sel.innerHTML = state.teacherStudents
@@ -437,10 +437,10 @@ function renderTeacherStampManager() {
   const targetId = sel.value;
   const stuStamps = (state.teacherStamps || []).filter((st) => st.student_id === targetId);
   const bySlot = new Map(stuStamps.map((s) => [Number(s.slot_number), s]));
-  $('tch-stamp-student-count').textContent = `${stuStamps.length} / 20`;
+  $('tch-stamp-student-count').textContent = `${stuStamps.length} / 30`;
 
   let html = '';
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= 30; i++) {
     const s = bySlot.get(i);
     if (s) {
       html += `
@@ -772,7 +772,7 @@ function bindEvents() {
         reason: $('tch-stamp-reason').value || '선생님 수학 칭찬 도장!'
       });
       if (!added) {
-        showToast('이미 20칸 도장판이 모두 채워졌습니다!');
+        showToast('이미 30칸 도장판이 모두 채워졌습니다!');
         return;
       }
       await loadTeacherSessionData();
