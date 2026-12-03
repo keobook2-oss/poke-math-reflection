@@ -77,9 +77,9 @@ export function getSquirtleStampSvg(slotNumber, style = 'squirtle_classic') {
     <path d="M35 49 Q50 53 65 49 Q59 58 50 58 Q41 58 35 49 Z" fill="${paper}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
     <!-- Shell collar lines -->
     <path d="M35 58 L32 70 M65 58 L68 70 M33 65 L67 65 M50 65 L50 72" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- Bottom ZENIGAME banner -->
+    <!-- Bottom KEOBOOK2 banner -->
     <rect x="20" y="71" width="60" height="14" rx="3" fill="${ink}"/>
-    <text x="50" y="81.5" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="9.5" font-weight="900" letter-spacing="0.7" fill="${paper}">ZENIGAME</text>
+    <text x="50" y="81.5" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="9.5" font-weight="900" letter-spacing="0.7" fill="${paper}">KEOBOOK2</text>
     <text x="50" y="93" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${ink}">#${slotNumber}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
