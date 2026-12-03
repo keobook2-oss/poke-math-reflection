@@ -4,6 +4,7 @@ import {
   MISTAKE_REASONS,
   TEACHER_STAMPS,
   STADIUM_BOSSES,
+  EVOLUTION_MAP,
   getPokemonById,
   getPokemonSprite,
   getPokemonFallbackSvg,
@@ -22,6 +23,7 @@ const state = {
   studentReflections: [],
   studentStamps: [],
   studentQuizzes: [],
+  sessionPeers: [],
   teacherStudents: [],
   teacherReflections: [],
   teacherBattles: [],
@@ -151,12 +153,15 @@ async function enterStudentDashboard(session, student) {
   renderTopBar();
   showView('student');
   renderStudentPartner();
-  const [, , quizzes] = await Promise.all([
+  const [, , quizzes, peers] = await Promise.all([
     loadStudentReflections(),
     loadStudentStamps(),
-    store.listSessionQuizzes(session.id)
+    store.listSessionQuizzes(session.id),
+    store.listSessionStudents(session.id)
   ]);
   state.studentQuizzes = quizzes;
+  state.sessionPeers = peers;
+  renderClassRanking();
   loadNewQuiz();
 }
 
@@ -232,7 +237,22 @@ function renderStudentPartner() {
   $('stu-exp-bar').style.width = `${pct}%`;
   $('stu-exp-text').textContent = `다음 레벨까지 ${50 - expInLevel} EXP`;
   $('stu-pokeball-count').textContent = stu.pokeballs || 0;
+  const coins = stu.coins ?? 50;
+  if ($('stu-coin-count')) $('stu-coin-count').textContent = coins;
+  if ($('stu-shop-coins')) $('stu-shop-coins').textContent = `보유: ${coins} 코인`;
   $('stu-gacha-btn').disabled = (stu.pokeballs || 0) <= 0;
+
+  const evo = EVOLUTION_MAP[poke.id];
+  const evolveBtn = $('stu-evolve-btn');
+  if (evolveBtn) {
+    if (evo && level >= evo.reqLevel) {
+      const targetPoke = getPokemonById(evo.to);
+      evolveBtn.textContent = `✨ ${targetPoke.name}(으)로 진화!`;
+      evolveBtn.classList.remove('hidden');
+    } else {
+      evolveBtn.classList.add('hidden');
+    }
+  }
   renderStudentDex();
 }
 
@@ -346,6 +366,20 @@ function loadNewQuiz() {
   } else {
     quiz = generateMathQuiz();
   }
+
+  const mode = $('battle-mode-select')?.value || 'boss';
+  if (mode === 'friend') {
+    const others = (state.sessionPeers || []).filter((p) => p.id !== state.student.id);
+    if (others.length > 0) {
+      const rival = others[Math.floor(Math.random() * others.length)];
+      const rivalPoke = getPokemonById(rival.partner_pokemon_id);
+      quiz.boss = {
+        id: rivalPoke.id,
+        name: `${rival.name}의 ${rivalPoke.name}`,
+        level: `LV.${rival.level || 1}`
+      };
+    }
+  }
   state.currentQuiz = quiz;
   const partner = getPokemonById(state.student.partner_pokemon_id);
   const myImg = $('battle-my-img');
@@ -388,11 +422,99 @@ async function handleBattleChoice(choice) {
   const msgEl = $('battle-result-msg');
   if (isVictory) {
     msgEl.style.color = 'var(--green)';
-    msgEl.textContent = `🏆 승리! ${partner.name}의 수학 공격이 적중했습니다! (+25 EXP)`;
+    msgEl.textContent = `🏆 승리! ${partner.name}의 수학 공격이 적중했습니다! (+25 EXP, +20 코인)`;
   } else {
     msgEl.style.color = 'var(--crimson)';
-    msgEl.textContent = `💥 아쉽네요! 정답은 [${state.currentQuiz.answer}] 입니다. (+5 EXP)`;
+    msgEl.textContent = `💥 아쉽네요! 정답은 [${state.currentQuiz.answer}] 입니다. (+5 EXP, +5 코인)`;
   }
+}
+
+async function handleEvolve() {
+  const stu = state.student;
+  const poke = getPokemonById(stu.partner_pokemon_id);
+  const evo = EVOLUTION_MAP[poke.id];
+  const level = Math.floor((stu.exp || 0) / 50) + 1;
+  if (!evo || level < evo.reqLevel) {
+    showToast('아직 진화 조건을 달성하지 못했습니다.');
+    return;
+  }
+  const evolved = getPokemonById(evo.to);
+  const owned = new Set((stu.collection || [25]).map(Number));
+  owned.add(evolved.id);
+  const updated = await store.updateStudent(stu.id, {
+    partner_pokemon_id: evolved.id,
+    collection: Array.from(owned)
+  });
+  state.student = updated;
+  renderStudentPartner();
+  loadNewQuiz();
+  showToast(`✨ 축하합니다! ${poke.name}이(가) ${evolved.name}(으)로 진화했습니다!`);
+}
+
+async function handleShopBuy(item) {
+  const stu = state.student;
+  const coins = stu.coins ?? 50;
+  if (item === 'pokeball') {
+    if (coins < 30) return showToast('코인이 부족합니다! (필요: 30 코인)');
+    state.student = await store.updateStudent(stu.id, {
+      coins: coins - 30,
+      pokeballs: (stu.pokeballs || 0) + 1
+    });
+    renderStudentPartner();
+    return showToast('🔴 몬스터볼 1개를 구매했습니다!');
+  }
+  if (item === 'candy') {
+    if (coins < 40) return showToast('코인이 부족합니다! (필요: 40 코인)');
+    const newExp = (stu.exp || 0) + 25;
+    state.student = await store.updateStudent(stu.id, {
+      coins: coins - 40,
+      exp: newExp,
+      level: Math.floor(newExp / 50) + 1
+    });
+    renderStudentPartner();
+    return showToast('🍬 이상한사탕 사용! (+25 EXP)');
+  }
+  if (item === 'masterball') {
+    if (coins < 80) return showToast('코인이 부족합니다! (필요: 80 코인)');
+    const owned = new Set((stu.collection || [25]).map(Number));
+    const rarePool = POKEMON_DEX.filter((p) => p.rarity !== 'COMMON' && !owned.has(p.id));
+    const pool = rarePool.length > 0 ? rarePool : POKEMON_DEX.filter((p) => p.rarity !== 'COMMON');
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    owned.add(picked.id);
+    state.student = await store.updateStudent(stu.id, {
+      coins: coins - 80,
+      collection: Array.from(owned)
+    });
+    renderStudentPartner();
+    return showToast(`🟣 마스터볼 대성공! ${picked.name}(${picked.rarity})을(를) 얻었습니다!`);
+  }
+}
+
+function renderClassRanking() {
+  const tbody = $('stu-ranking-tbody');
+  if (!tbody) return;
+  const sorted = [...(state.sessionPeers || [])].sort((a, b) => (b.exp || 0) - (a.exp || 0));
+  if (!sorted.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">아직 참여한 트레이너가 없습니다.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = sorted
+    .map((s, idx) => {
+      const poke = getPokemonById(s.partner_pokemon_id);
+      const count = Array.isArray(s.collection) ? s.collection.length : 1;
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+      const isMe = state.student && s.id === state.student.id;
+      return `
+        <tr style="${isMe ? 'background:rgba(250,204,21,0.12);' : ''}">
+          <td><strong>${medal}</strong></td>
+          <td><strong>${s.grade}-${s.class_num} ${escapeHtml(s.name)}</strong>${isMe ? ' (나)' : ''}</td>
+          <td>${escapeHtml(poke.name)}</td>
+          <td>LV.${s.level || 1} (${s.exp || 0} EXP)</td>
+          <td>${count} / ${POKEMON_DEX.length}</td>
+        </tr>
+      `;
+    })
+    .join('');
 }
 
 // Teacher Dashboard
@@ -416,12 +538,16 @@ async function refreshTeacherSessions() {
     return;
   }
   sel.innerHTML = sessions
-    .map((s) => `<option value="${s.id}">[${escapeHtml(s.code)}] ${escapeHtml(s.title)} (${escapeHtml(s.grade_level)})</option>`)
+    .map((s) => `<option value="${s.id}">[${escapeHtml(s.code)}] ${escapeHtml(s.title)} (${escapeHtml(s.grade_level)})${s.is_active ? '' : ' [마감]'}</option>`)
     .join('');
   if (!state.activeSession || !sessions.some((s) => s.id === state.activeSession.id)) {
     state.activeSession = sessions[0];
   }
   sel.value = state.activeSession.id;
+  const toggleBtn = $('toggle-session-active-btn');
+  if (toggleBtn) {
+    toggleBtn.textContent = state.activeSession.is_active ? '🔒 세션 마감' : '🔓 세션 재개';
+  }
   await loadTeacherSessionData();
 }
 
@@ -591,6 +717,10 @@ function renderTeacherStudents() {
           <td>🐢 ${stampCount} / 30</td>
           <td>${s.pokeballs || 0}개</td>
           <td>${count} / ${POKEMON_DEX.length}</td>
+          <td style="display:flex;gap:4px;">
+            <button class="btn btn-sm btn-green bonus-exp-btn" data-stu-id="${s.id}" type="button">+20 EXP</button>
+            <button class="btn btn-sm btn-yellow bonus-ball-btn" data-stu-id="${s.id}" type="button">+1 볼</button>
+          </td>
         </tr>
       `;
     })
@@ -780,10 +910,30 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       const target = btn.dataset.stuTab;
       document.querySelectorAll('[data-stu-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-      ['write', 'stamps', 'dex', 'stadium'].forEach((p) => {
+      ['write', 'stamps', 'dex', 'stadium', 'market'].forEach((p) => {
         $(`stu-panel-${p}`).classList.toggle('hidden', p !== target);
       });
     });
+  });
+
+  $('stu-evolve-btn')?.addEventListener('click', () => {
+    handleEvolve().catch((err) => showToast(err.message));
+  });
+
+  $('battle-mode-select')?.addEventListener('change', loadNewQuiz);
+
+  $('stu-panel-market')?.addEventListener('click', (e) => {
+    const buyBtn = e.target.closest('.shop-buy-btn');
+    if (buyBtn) {
+      handleShopBuy(buyBtn.dataset.item).catch((err) => showToast(err.message));
+    }
+  });
+
+  $('refresh-ranking-btn')?.addEventListener('click', async () => {
+    if (!state.activeSession) return;
+    state.sessionPeers = await store.listSessionStudents(state.activeSession.id);
+    renderClassRanking();
+    showToast('랭킹을 새로고침했습니다.');
   });
 
   $('ref-text').addEventListener('input', (e) => {
@@ -899,6 +1049,58 @@ function bindEvents() {
       );
     } catch (err) {
       showToast(err.message);
+    }
+  });
+
+  $('tch-stamp-all-btn')?.addEventListener('click', async () => {
+    if (!state.activeSession || !state.teacherStudents.length) {
+      showToast('참여한 학생이 없습니다.');
+      return;
+    }
+    try {
+      const count = await store.giveAllStudentsStamp({
+        sessionId: state.activeSession.id,
+        students: state.teacherStudents,
+        stampStyle: $('tch-stamp-style').value,
+        reason: $('tch-stamp-reason').value || '우리 반 전체 칭찬 도장!'
+      });
+      await loadTeacherSessionData();
+      showToast(`🎉 총 ${count}명의 학생에게 꼬북이 도장을 1칸씩 찍었습니다!`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('toggle-session-active-btn')?.addEventListener('click', async () => {
+    if (!state.activeSession) return;
+    try {
+      const updated = await store.toggleSessionActive(state.activeSession.id, !state.activeSession.is_active);
+      state.activeSession = updated;
+      await refreshTeacherSessions();
+      showToast(updated.is_active ? '🔓 세션이 다시 열렸습니다.' : '🔒 세션이 마감되었습니다.');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  $('tch-students-tbody')?.addEventListener('click', async (e) => {
+    const expBtn = e.target.closest('.bonus-exp-btn');
+    if (expBtn) {
+      const stu = state.teacherStudents.find((s) => s.id === expBtn.dataset.stuId);
+      if (!stu) return;
+      const newExp = (stu.exp || 0) + 20;
+      await store.updateStudent(stu.id, { exp: newExp, level: Math.floor(newExp / 50) + 1 });
+      await loadTeacherSessionData();
+      showToast(`⚡ ${stu.name} 학생에게 +20 EXP를 지급했습니다!`);
+      return;
+    }
+    const ballBtn = e.target.closest('.bonus-ball-btn');
+    if (ballBtn) {
+      const stu = state.teacherStudents.find((s) => s.id === ballBtn.dataset.stuId);
+      if (!stu) return;
+      await store.updateStudent(stu.id, { pokeballs: (stu.pokeballs || 0) + 1 });
+      await loadTeacherSessionData();
+      showToast(`🔴 ${stu.name} 학생에게 포켓볼 +1개를 지급했습니다!`);
     }
   });
 
