@@ -222,3 +222,167 @@ function shuffle(arr) {
   }
   return copy;
 }
+
+// Type Matchup Chart & Skills for Gym / Friendly Battles
+export const TYPE_SKILLS = {
+  전기: ['10만볼트', '전광석화', '볼트태클', '번개', '일렉트릭네트'],
+  풀: ['덩굴채찍', '솔라빔', '리프스톰', '씨폭탄', '기가드레인'],
+  불꽃: ['화염방사', '불대문자', '니트로차지', '플레어드라이브', '불꽃세례'],
+  물: ['물대포', '하이드로펌프', '아쿠아테일', '파도타기', '열탕'],
+  노말: ['몸통박치기', '파괴광선', '이판사판태클', '전광석화', '스피드스타'],
+  페어리: ['문포스', '매지컬샤인', '치근거리기', '드레인키스', '요정의바람'],
+  고스트: ['섀도볼', '섀도클로', '놀래키기', '야습', '병상첨병'],
+  격투: ['파동탄', '인파이트', '마하펀치', '폭발펀치', '성스러운칼'],
+  에스퍼: ['사이코키네시스', '미래예지', '사념의박치기', '사이코쇼크', '환상빔'],
+  드래곤: ['용의파동', '역린', '용성군', '드래곤클로', '용의숨결']
+};
+
+const TYPE_EFFECTIVENESS = {
+  물: { 불꽃: 1.5, 풀: 0.7, 드래곤: 0.7 },
+  불꽃: { 풀: 1.5, 물: 0.7, 드래곤: 0.7 },
+  풀: { 물: 1.5, 불꽃: 0.7, 드래곤: 0.7 },
+  전기: { 물: 1.5, 풀: 0.7, 드래곤: 0.7 },
+  격투: { 노말: 1.5, 에스퍼: 0.7, 고스트: 0.5 },
+  에스퍼: { 격투: 1.5, 에스퍼: 0.7 },
+  고스트: { 고스트: 1.5, 에스퍼: 1.5, 노말: 0.5 },
+  페어리: { 드래곤: 1.5, 격투: 1.5, 불꽃: 0.7 },
+  드래곤: { 드래곤: 1.5, 페어리: 0.5 }
+};
+
+export function getTypeMultiplier(attackerType, defenderType) {
+  return TYPE_EFFECTIVENESS[attackerType]?.[defenderType] ?? 1.0;
+}
+
+export function createPokemonInstance(pokeId, level = 1) {
+  const poke = getPokemonById(pokeId);
+  const baseByRarity = {
+    COMMON: { hp: 45, atk: 18, def: 15 },
+    RARE: { hp: 55, atk: 24, def: 20 },
+    EPIC: { hp: 68, atk: 30, def: 25 },
+    LEGEND: { hp: 85, atk: 38, def: 32 }
+  };
+  const base = baseByRarity[poke.rarity] || baseByRarity.COMMON;
+  const lv = Math.max(1, Number(level) || 1);
+  const rand = (n) => Math.floor(Math.random() * n);
+  const skillPool = [...(TYPE_SKILLS[poke.type] || TYPE_SKILLS.노말)];
+  for (let i = skillPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [skillPool[i], skillPool[j]] = [skillPool[j], skillPool[i]];
+  }
+  return {
+    level: lv,
+    hp: base.hp + rand(6) + (lv - 1) * 2,
+    atk: base.atk + rand(4) + (lv - 1) * 1,
+    def: base.def + rand(4) + (lv - 1) * 1,
+    skills: skillPool.slice(0, 2),
+    last_gym_battle_at: null
+  };
+}
+
+export function ensurePokemonStats(student) {
+  const collection = Array.isArray(student?.collection) && student.collection.length ? student.collection : [25];
+  const existing = student?.pokemon_stats && typeof student.pokemon_stats === 'object' ? { ...student.pokemon_stats } : {};
+  let changed = false;
+  for (const id of collection) {
+    const key = String(id);
+    if (!existing[key] || !existing[key].hp) {
+      existing[key] = createPokemonInstance(id, 1);
+      changed = true;
+    }
+  }
+  return { stats: existing, changed };
+}
+
+export function getHighestLevelPokemon(student) {
+  const collection = Array.isArray(student?.collection) && student.collection.length ? student.collection : [25];
+  const stats = student?.pokemon_stats || {};
+  let bestId = Number(student?.partner_pokemon_id || collection[0] || 25);
+  let bestLv = stats[String(bestId)]?.level || 1;
+  for (const id of collection) {
+    const lv = stats[String(id)]?.level || 1;
+    if (lv > bestLv) {
+      bestLv = lv;
+      bestId = Number(id);
+    }
+  }
+  return { id: bestId, level: bestLv, info: getPokemonById(bestId), stats: stats[String(bestId)] || createPokemonInstance(bestId, bestLv) };
+}
+
+export const GYM_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
+export function getGymCooldownRemainingMs(stat) {
+  if (!stat?.last_gym_battle_at) return 0;
+  const elapsed = Date.now() - new Date(stat.last_gym_battle_at).getTime();
+  return Math.max(0, GYM_COOLDOWN_MS - elapsed);
+}
+
+export function formatDurationMs(ms) {
+  const totalSec = Math.ceil(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  if (h > 0) return `${h}시간 ${m}분`;
+  return `${Math.max(1, m)}분`;
+}
+
+export function simulatePokemonBattle(teamAIds, statsA, nameA, teamBIds, statsB, nameB) {
+  const buildUnit = (id, statsMap) => {
+    const info = getPokemonById(id);
+    const st = statsMap?.[String(id)] || createPokemonInstance(id, 1);
+    return {
+      id: Number(id),
+      name: info.name,
+      type: info.type,
+      level: st.level || 1,
+      maxHp: st.hp || 45,
+      hp: st.hp || 45,
+      atk: st.atk || 18,
+      def: st.def || 15,
+      skills: Array.isArray(st.skills) && st.skills.length ? st.skills : ['몸통박치기']
+    };
+  };
+
+  const queueA = teamAIds.map((id) => buildUnit(id, statsA));
+  const queueB = teamBIds.map((id) => buildUnit(id, statsB));
+  const logs = [];
+  let idxA = 0;
+  let idxB = 0;
+  let turn = 1;
+
+  while (idxA < queueA.length && idxB < queueB.length && turn <= 60) {
+    const a = queueA[idxA];
+    const b = queueB[idxB];
+    const aFirst = a.level >= b.level;
+    const order = aFirst ? [[a, b, nameA, nameB, 'A'], [b, a, nameB, nameA, 'B']] : [[b, a, nameB, nameA, 'B'], [a, b, nameA, nameB, 'A']];
+
+    for (const [atkUnit, defUnit, atkOwner, defOwner, side] of order) {
+      if (atkUnit.hp <= 0 || defUnit.hp <= 0) continue;
+      const skill = atkUnit.skills[Math.floor(Math.random() * atkUnit.skills.length)];
+      const mult = getTypeMultiplier(atkUnit.type, defUnit.type);
+      const crit = Math.random() < 0.12 ? 1.5 : 1.0;
+      const variance = 0.85 + Math.random() * 0.3;
+      const raw = Math.max(4, (atkUnit.atk * 1.15 - defUnit.def * 0.45 + atkUnit.level * 0.6) * mult * crit * variance);
+      const dmg = Math.max(3, Math.round(raw));
+      defUnit.hp = Math.max(0, defUnit.hp - dmg);
+
+      const effTxt = mult >= 1.4 ? ' (효과가 굉장했다!)' : mult <= 0.75 ? ' (효과가 별로다...)' : '';
+      const critTxt = crit > 1 ? ' 💥급소!' : '';
+      logs.push(`[${turn}턴] ${atkOwner}의 ${atkUnit.name}(Lv.${atkUnit.level}) ▶ 「${skill}」${effTxt}${critTxt} → ${defOwner}의 ${defUnit.name}에게 ${dmg} 데미지! (남은 HP: ${defUnit.hp}/${defUnit.maxHp})`);
+
+      if (defUnit.hp <= 0) {
+        logs.push(`💫 ${defOwner}의 ${defUnit.name}이(가) 쓰러졌다!`);
+        if (side === 'A') idxB += 1;
+        else idxA += 1;
+        break;
+      }
+    }
+    turn += 1;
+  }
+
+  const winner = idxB >= queueB.length ? 'A' : 'B';
+  return {
+    winner,
+    logs,
+    remainingA: Math.max(0, queueA.length - idxA),
+    remainingB: Math.max(0, queueB.length - idxB)
+  };
+}

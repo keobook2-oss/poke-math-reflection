@@ -191,9 +191,13 @@
           <div class="pill-badge" style="margin:0;background:#312e81;color:#c7d2fe;border-color:#818cf8;">
             🪙 코인: <strong id="stu-coin-count">50</strong>
           </div>
+          <div class="pill-badge" style="margin:0;background:#4c1d95;color:#e9d5ff;border-color:#c084fc;">
+            🍬 사탕: <strong id="stu-candy-count">3</strong>개
+          </div>
           <div class="pill-badge" style="margin:0;background:#422006;color:#fde047;border-color:#facc15;">
             🔴 보유 포켓볼: <strong id="stu-pokeball-count">1</strong>개
           </div>
+          <span id="stu-titles-wrap"></span>
           <button id="stu-evolve-btn" class="btn btn-yellow hidden" type="button">✨ 진화하기!</button>
           <button id="stu-gacha-btn" class="btn btn-red" type="button">포켓볼 뽑기!</button>
         </div>
@@ -201,9 +205,12 @@
     </div>
 
     <div class="sub-tabs">
-      <button class="sub-tab active" data-stu-tab="write" type="button">📝 수학 성찰 쓰기</button>
-      <button class="sub-tab" data-stu-tab="stamps" type="button">🐢 꼬북이 칭찬 도장판</button>
-      <button class="sub-tab" data-stu-tab="dex" type="button">📖 내 성찰 &amp; 도감</button>
+      <button class="sub-tab active" data-stu-tab="write" type="button">📝 성찰일지 쓰기</button>
+      <button class="sub-tab" data-stu-tab="logs" type="button">📋 활동기록 확인</button>
+      <button class="sub-tab" data-stu-tab="stamps" type="button">🐢 꼬북이 도장판</button>
+      <button class="sub-tab" data-stu-tab="dex" type="button">📖 도감 &amp; 보관함</button>
+      <button class="sub-tab" data-stu-tab="gym" type="button">🏟️ 포켓몬 체육관</button>
+      <button class="sub-tab" data-stu-tab="friendly" type="button">🤝 친선경기</button>
       <button class="sub-tab" data-stu-tab="stadium" type="button">⚔️ 수학 스타디움</button>
       <button class="sub-tab" data-stu-tab="market" type="button">🏆 랭킹 &amp; 상점</button>
     </div>
@@ -232,7 +239,7 @@
             <div id="mistake-chips" class="chip-group"></div>
           </div>
 
-          <div class="form-row-2">
+          <div class="form-row-3">
             <div>
               <label class="field-label" for="ref-understanding">오늘 내용 이해도 (1~5)</label>
               <select id="ref-understanding">
@@ -253,14 +260,25 @@
                 <option value="1">✨ 매우 쉬움 (1)</option>
               </select>
             </div>
+            <div>
+              <label class="field-label">수업 참여도 별점 (1~5점)</label>
+              <div id="ref-stars-group" class="star-rating-group" style="display:flex;gap:6px;align-items:center;padding-top:4px;">
+                <button type="button" class="star-btn active" data-star="1">⭐</button>
+                <button type="button" class="star-btn active" data-star="2">⭐</button>
+                <button type="button" class="star-btn active" data-star="3">⭐</button>
+                <button type="button" class="star-btn active" data-star="4">⭐</button>
+                <button type="button" class="star-btn active" data-star="5">⭐</button>
+                <span id="ref-stars-label" style="font-size:12px;font-weight:800;color:#facc15;margin-left:4px;">5점</span>
+              </div>
+            </div>
           </div>
 
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <label class="field-label" for="ref-text">수학 성찰 일기 (풀이 과정, 깨달은 점, 실수한 이유 등)</label>
-              <span id="ref-char-count" style="font-size:12px;color:var(--sky);font-weight:700;">0자</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <label class="field-label" for="ref-text">수학 성찰 일기 (최소 70자 이상 · 길게 쓸수록 사탕 보너스!)</label>
+              <span id="ref-char-count" style="font-size:12px;color:#f87171;font-weight:800;">0 / 70자 (최소 70자)</span>
             </div>
-            <textarea id="ref-text" rows="4" placeholder="오늘 문제를 풀면서 어떤 점이 잘 되었고, 어떤 부분을 다시 확인해야 할지 자유롭게 적어보세요." required></textarea>
+            <textarea id="ref-text" rows="4" minlength="70" placeholder="오늘 문제를 풀면서 어떤 점이 잘 되었고, 어떤 부분을 다시 확인해야 할지 70자 이상 적어보세요. (오늘의 포켓몬 1마리 + 사탕 지급!)" required></textarea>
           </div>
 
           <div>
@@ -270,6 +288,17 @@
 
           <button class="btn btn-blue btn-lg" type="submit">성찰 제출하고 EXP &amp; 포켓볼 받기 ⚡</button>
         </form>
+      </div>
+    </div>
+
+    <!-- Student Tab 1.2: Activity Log -->
+    <div id="stu-panel-logs" class="rpg-window hidden">
+      <div class="rpg-header">
+        <span>📋 나의 활동기록 확인</span>
+        <span id="stu-log-count">0건</span>
+      </div>
+      <div class="rpg-body">
+        <div id="stu-activity-list" class="feed-list"></div>
       </div>
     </div>
 
@@ -305,6 +334,58 @@
         </div>
         <div class="rpg-body">
           <div id="stu-ref-list" class="feed-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Tab 2.5: Pokemon Gym -->
+    <div id="stu-panel-gym" class="rpg-window hidden">
+      <div class="rpg-header">
+        <span>🏟️ 포켓몬 체육관 (12시간 쿨타임 · 방어 시 사탕 보상 &amp; 포켓몬 마스터 칭호!)</span>
+        <button id="refresh-gym-btn" class="btn btn-sm" type="button">🔄 새로고침</button>
+      </div>
+      <div class="rpg-body">
+        <div id="stu-gym-status" style="margin-bottom:18px;"></div>
+        <div style="border-top:2px dashed #475569;padding-top:16px;">
+          <label class="field-label" for="gym-pokemon-select">출전할 내 포켓몬 선택 (전투 후 12시간 쿨타임 적용)</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select id="gym-pokemon-select" style="flex:1;min-width:220px;"></select>
+            <button id="gym-challenge-btn" class="btn btn-red" type="button">⚔️ 체육관 도전 / 점령하기</button>
+            <button id="gym-claim-reward-btn" class="btn btn-yellow hidden" type="button">🍬 방어 보상 받기</button>
+          </div>
+        </div>
+        <div id="gym-battle-log" class="battle-log-box hidden" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- Student Tab 2.8: Friendly Battle (3v3) -->
+    <div id="stu-panel-friendly" class="hidden">
+      <div class="rpg-window" style="margin-bottom:20px;">
+        <div class="rpg-header">
+          <span>🤝 우리 반 친선경기 (3마리 팀 선택 · 상성표 &amp; 스탯 자동 대전)</span>
+          <button id="refresh-friendly-btn" class="btn btn-sm" type="button">🔄 새로고침</button>
+        </div>
+        <div class="rpg-body">
+          <div class="form-row-2" style="margin-bottom:12px;">
+            <div>
+              <label class="field-label" for="friendly-opponent-select">대결할 친구 선택</label>
+              <select id="friendly-opponent-select"></select>
+            </div>
+            <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;">
+              <button id="friendly-send-btn" class="btn btn-blue" type="button">📨 도전장 보내기</button>
+              <button id="friendly-quick-btn" class="btn btn-green" type="button">⚡ 바로 친선 모의전</button>
+            </div>
+          </div>
+          <label class="field-label">내 출전 포켓몬 3마리 선택 (<span id="friendly-team-count">0</span> / 3)</label>
+          <div id="friendly-team-picker" class="dex-grid" style="margin-bottom:12px;"></div>
+          <div id="friendly-battle-log" class="battle-log-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="rpg-window">
+        <div class="rpg-header"><span>📬 나에게 온 도전장 &amp; 최근 친선경기 기록</span></div>
+        <div class="rpg-body">
+          <div id="friendly-challenges-list" class="feed-list"></div>
         </div>
       </div>
     </div>
@@ -366,6 +447,11 @@
               <button class="btn btn-sm btn-green shop-buy-btn" data-item="candy" type="button">40 코인으로 구매</button>
             </div>
             <div class="kpi-card">
+              <div style="font-weight:900;font-size:15px;margin-bottom:6px;">🍭 포켓몬 사탕 (+2개)</div>
+              <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">도감에서 포켓몬 레벨업에 쓰는 사탕 2개</p>
+              <button class="btn btn-sm btn-blue shop-buy-btn" data-item="rare_candy" type="button">35 코인으로 구매</button>
+            </div>
+            <div class="kpi-card">
               <div style="font-weight:900;font-size:15px;margin-bottom:6px;">🟣 마스터볼 (RARE+ 확정)</div>
               <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">RARE / EPIC / LEGEND 포켓몬 중 1마리 즉시 해금!</p>
               <button class="btn btn-sm btn-yellow shop-buy-btn" data-item="masterball" type="button">80 코인으로 구매</button>
@@ -415,6 +501,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="copy-session-code-btn" class="btn btn-blue" type="button">📋 세션 코드 복사</button>
             <button id="refresh-teacher-btn" class="btn" type="button">🔄 새로고침</button>
+            <button id="toggle-roster-only-btn" class="btn" type="button">📋 명렬표 제한: OFF</button>
             <button id="toggle-session-active-btn" class="btn btn-yellow" type="button">🔒 세션 마감</button>
             <button id="delete-session-btn" class="btn btn-red" type="button">🗑️ 세션 삭제</button>
           </div>
@@ -445,10 +532,20 @@
               <input id="new-sess-unit" type="text" placeholder="예) 이차방정식" required />
             </div>
           </div>
-          <div>
-            <label class="field-label" for="new-sess-title">세션 제목</label>
-            <input id="new-sess-title" type="text" placeholder="예) 3학년 2반 이차방정식 성찰 일기" required />
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="new-sess-title">세션 제목</label>
+              <input id="new-sess-title" type="text" placeholder="예) 3학년 2반 이차방정식 성찰 일기" required />
+            </div>
+            <div>
+              <label class="field-label" for="new-sess-weekly-goal">주간 성찰 목표 (보너스 사탕 기준)</label>
+              <input id="new-sess-weekly-goal" type="number" min="1" max="7" value="3" required />
+            </div>
           </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
+            <input id="new-sess-roster-only" type="checkbox" style="width:auto;" />
+            명렬표에 등록된 학생만 입장 허용 (체크 시 미등록 학생 입장 차단)
+          </label>
           <div style="display:flex;gap:8px;">
             <button class="btn btn-green" type="submit">세션 생성하기</button>
             <button id="cancel-new-session-btn" class="btn" type="button">취소</button>
@@ -478,10 +575,12 @@
 
     <div class="sub-tabs">
       <button class="sub-tab active" data-tch-tab="feed" type="button">📊 실시간 성찰 피드</button>
-      <button class="sub-tab" data-tch-tab="stamps" type="button">🐢 꼬북이 도장판 관리</button>
-      <button class="sub-tab" data-tch-tab="students" type="button">👾 학생 &amp; 도감 현황</button>
-      <button class="sub-tab" data-tch-tab="battles" type="button">⚔️ 스타디움 대전 로그</button>
-      <button class="sub-tab" data-tch-tab="export" type="button">📥 엑셀 통합 리포트</button>
+      <button class="sub-tab" data-tch-tab="students" type="button">📋 학생 명렬표 &amp; 도감</button>
+      <button class="sub-tab" data-tch-tab="status" type="button">📈 성찰현황판</button>
+      <button class="sub-tab" data-tch-tab="stamps" type="button">🐢 꼬북이 도장판</button>
+      <button class="sub-tab" data-tch-tab="gym" type="button">🏟️ 체육관 &amp; 로그</button>
+      <button class="sub-tab" data-tch-tab="battles" type="button">⚔️ 스타디움 대전</button>
+      <button class="sub-tab" data-tch-tab="export" type="button">📥 엑셀 리포트</button>
     </div>
 
     <!-- Teacher Tab 1: Reflections Feed -->
@@ -529,9 +628,88 @@
       </div>
     </div>
 
-    <!-- Teacher Tab 2: Students -->
-    <div id="tch-panel-students" class="rpg-window hidden">
-      <div class="rpg-header"><span>참여 학생 &amp; 포켓몬 성장 현황</span></div>
+    <!-- Teacher Tab 2: Students Roster & Pokedex -->
+    <div id="tch-panel-students" class="hidden">
+      <div class="rpg-window" style="margin-bottom:20px;">
+        <div class="rpg-header">
+          <span>📋 학생 명렬표 등록 (나이스 엑셀 업로드 · 붙여넣기 · 개별 추가)</span>
+          <button id="download-roster-sample-btn" class="btn btn-sm btn-yellow" type="button">📄 명렬표 샘플 엑셀 다운로드</button>
+        </div>
+        <div class="rpg-body">
+          <div class="form-row-2" style="margin-bottom:14px;">
+            <div>
+              <label class="field-label" for="roster-excel-input">1) 엑셀/CSV 명렬표 파일 업로드 (.xlsx, .xls, .csv)</label>
+              <input id="roster-excel-input" type="file" accept=".xlsx,.xls,.csv" />
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                열 예시: <strong>학년 | 반 | 번호 | 이름</strong> (또는 <strong>학번(예: 30101) | 이름</strong>)
+              </div>
+            </div>
+            <div>
+              <label class="field-label">2) 개별 학생 빠른 추가</label>
+              <form id="roster-add-single-form" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <input id="roster-single-grade" type="number" min="1" max="6" value="3" placeholder="학년" style="width:66px;" required />
+                <input id="roster-single-class" type="number" min="1" max="20" value="1" placeholder="반" style="width:66px;" required />
+                <input id="roster-single-num" type="number" min="1" max="50" value="1" placeholder="번호" style="width:66px;" required />
+                <input id="roster-single-name" type="text" placeholder="이름" style="flex:1;min-width:100px;" required />
+                <button class="btn btn-sm btn-green" type="submit">+ 추가</button>
+              </form>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="roster-paste-input">3) 텍스트 / 나이스 표 복사-붙여넣기 일괄 등록</label>
+            <textarea id="roster-paste-input" rows="4" placeholder="한 줄에 한 명씩 입력하세요. (탭/쉼표/공백 구분 모두 가능)&#10;예1) 3 1 1 김철수&#10;예2) 30102 이영희&#10;예3) 3번 박민수 (위 학년/반 기본값 사용)"></textarea>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button id="roster-paste-submit-btn" class="btn btn-blue" type="button">📥 명렬표 일괄 등록하기</button>
+              <span style="font-size:12px;color:var(--muted);">중복된 학번/이름은 자동으로 건너뜁니다.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rpg-window">
+        <div class="rpg-header">
+          <span>참여 학생 명렬표 &amp; 포켓몬 성장 현황</span>
+          <span id="tch-roster-count">0명</span>
+        </div>
+        <div class="rpg-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>학번</th>
+                  <th>이름</th>
+                  <th>성찰</th>
+                  <th>파트너 / 최고Lv</th>
+                  <th>사탕</th>
+                  <th>꼬북이 도장</th>
+                  <th>수집 도감</th>
+                  <th>관리 &amp; 보상/압수</th>
+                </tr>
+              </thead>
+              <tbody id="tch-students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tch-student-dex-inspector" class="rpg-window hidden" style="margin-top:20px;">
+        <div class="rpg-header">
+          <span id="tch-dex-inspector-title">📖 학생 도감 상세</span>
+          <button id="tch-close-dex-inspector" class="btn btn-sm" type="button">닫기 ✕</button>
+        </div>
+        <div class="rpg-body">
+          <div id="tch-dex-inspector-grid" class="dex-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Tab 2.5: Reflection Status Board -->
+    <div id="tch-panel-status" class="rpg-window hidden">
+      <div class="rpg-header">
+        <span>📈 학생별 성찰현황판 (누적 성찰 횟수 · 오늘 작성 여부 · 참여도)</span>
+        <span id="tch-status-summary">0 / 0명 오늘 완료</span>
+      </div>
       <div class="rpg-body">
         <div class="table-wrap">
           <table>
@@ -539,16 +717,50 @@
               <tr>
                 <th>학번</th>
                 <th>이름</th>
-                <th>파트너</th>
-                <th>레벨 / EXP</th>
-                <th>꼬북이 도장</th>
-                <th>포켓볼</th>
-                <th>수집 도감</th>
-                <th>보너스 지급</th>
+                <th>오늘 작성</th>
+                <th>누적 성찰</th>
+                <th>평균 참여도</th>
+                <th>평균 이해도</th>
+                <th>보유 사탕</th>
               </tr>
             </thead>
-            <tbody id="tch-students-tbody"></tbody>
+            <tbody id="tch-status-tbody"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Tab 2.8: Gym Status & Full Activity Logs -->
+    <div id="tch-panel-gym" class="hidden">
+      <div class="rpg-window" style="margin-bottom:20px;">
+        <div class="rpg-header">
+          <span>🏟️ 우리 반 포켓몬 체육관 현황</span>
+          <button id="tch-reset-gym-btn" class="btn btn-sm btn-red" type="button">체육관 초기화</button>
+        </div>
+        <div class="rpg-body">
+          <div id="tch-gym-status"></div>
+        </div>
+      </div>
+
+      <div class="rpg-window">
+        <div class="rpg-header">
+          <span>📜 전체 활동 로그기록</span>
+          <button id="tch-export-logs-btn" class="btn btn-sm btn-green" type="button">📥 로그 엑셀(.xlsx) 다운로드</button>
+        </div>
+        <div class="rpg-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>시간</th>
+                  <th>학생</th>
+                  <th>구분</th>
+                  <th>내용</th>
+                </tr>
+              </thead>
+              <tbody id="tch-activity-logs-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
