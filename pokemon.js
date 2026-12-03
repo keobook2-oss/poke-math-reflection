@@ -36,33 +36,51 @@ export function getPokemonFallbackSvg(id, name = 'POKE', locked = false) {
 
 export function getSquirtleStampSvg(slotNumber, style = 'squirtle_classic') {
   const isSpecial = style === 'squirtle_cool';
-  const ink = isSpecial ? '#dc2626' : '#0284c7';
-  const fillBg = isSpecial ? '#fef2f2' : '#e0f2fe';
-  const faceFill = '#7dd3fc';
+  const ink = isSpecial ? '#dc2626' : '#0066cc';
+  const paper = isSpecial ? '#fff5f5' : '#f0f7ff';
+  const pid = `dots_${slotNumber}_${isSpecial ? 'r' : 'b'}`;
   const eyes = isSpecial
-    ? `<polygon points="26,33 38,33 36,39 27,39" fill="#111827"/>
-       <polygon points="42,33 54,33 53,39 44,39" fill="#111827"/>
-       <line x1="38" y1="35" x2="42" y2="35" stroke="#111827" stroke-width="2"/>`
-    : `<ellipse cx="33" cy="36" rx="2.6" ry="3.8" fill="#111827"/>
-       <ellipse cx="47" cy="36" rx="2.6" ry="3.8" fill="#111827"/>
-       <circle cx="32.2" cy="34.8" r="1" fill="#ffffff"/>
-       <circle cx="46.2" cy="34.8" r="1" fill="#ffffff"/>`;
+    ? `<polygon points="29,34 45,34 43,42 31,42" fill="${ink}"/>
+       <polygon points="55,34 71,34 69,42 57,42" fill="${ink}"/>
+       <line x1="45" y1="36" x2="55" y2="36" stroke="${ink}" stroke-width="2.6"/>`
+    : `<!-- Left big eye -->
+       <ellipse cx="36" cy="39" rx="5.5" ry="7.8" fill="${ink}"/>
+       <ellipse cx="34.5" cy="36.2" rx="1.8" ry="2.8" fill="${paper}"/>
+       <path d="M40 31 L43 29" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+       <!-- Right winking eye -->
+       <path d="M58 33 C55 37 55 41 61 44" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+       <path d="M62 36 L65 34" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 80 80">
-    <circle cx="40" cy="40" r="36" fill="${fillBg}" stroke="${ink}" stroke-width="3.5"/>
-    <circle cx="40" cy="40" r="31" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 2"/>
-    <!-- Squirtle head -->
-    <circle cx="40" cy="38" r="15" fill="${faceFill}" stroke="${ink}" stroke-width="2.2"/>
-    <!-- Cute cheeks -->
-    <circle cx="29" cy="41" r="2.2" fill="#fda4af" opacity="0.8"/>
-    <circle cx="51" cy="41" r="2.2" fill="#fda4af" opacity="0.8"/>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 100 100">
+    <defs>
+      <pattern id="${pid}" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.9" fill="${ink}" opacity="0.55"/>
+      </pattern>
+    </defs>
+    <!-- Stamp base circle -->
+    <circle cx="50" cy="50" r="46" fill="${paper}" stroke="${ink}" stroke-width="4"/>
+    <!-- Halftone dot ring accent (top-left & bottom) -->
+    <path d="M12 45 A39 39 0 0 1 56 11" fill="none" stroke="url(#${pid})" stroke-width="6"/>
+    <path d="M24 84 A39 39 0 0 0 78 82" fill="none" stroke="url(#${pid})" stroke-width="6"/>
+    <!-- Geometric side framing arcs like ZENIGAME stamp -->
+    <path d="M15 36 Q27 48 16 68" fill="none" stroke="${ink}" stroke-width="2.5"/>
+    <path d="M85 36 Q73 48 84 68" fill="none" stroke="${ink}" stroke-width="2.5"/>
+    <line x1="12" y1="54" x2="25" y2="48" stroke="${ink}" stroke-width="2.2"/>
+    <line x1="88" y1="54" x2="75" y2="48" stroke="${ink}" stroke-width="2.2"/>
+    <!-- Squirtle head outline -->
+    <path d="M27 42 C25 26 36 18 50 18 C64 18 75 26 73 42 C72 52 64 58 50 58 C36 58 28 52 27 42 Z" fill="${paper}" stroke="${ink}" stroke-width="3"/>
     ${eyes}
-    <!-- Smile -->
-    <path d="M35 44 Q40 48 45 44" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
-    <!-- Water drop & tail curl -->
-    <path d="M58 24 C60 28 62 30 60 33 C58 35 55 34 55 31 C55 29 57 27 58 24 Z" fill="${ink}"/>
-    <text x="40" y="18" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="900" fill="${ink}">꼬북이 도장</text>
-    <text x="40" y="61" text-anchor="middle" font-family="sans-serif" font-size="7.2" font-weight="900" fill="${ink}">참 잘했어요 #${slotNumber}</text>
+    <!-- Nostrils -->
+    <circle cx="47" cy="46" r="1.1" fill="${ink}"/>
+    <circle cx="53" cy="46" r="1.1" fill="${ink}"/>
+    <!-- Big happy smile -->
+    <path d="M35 49 Q50 53 65 49 Q59 58 50 58 Q41 58 35 49 Z" fill="${paper}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Shell collar lines -->
+    <path d="M35 58 L32 70 M65 58 L68 70 M33 65 L67 65 M50 65 L50 72" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Bottom ZENIGAME banner -->
+    <rect x="20" y="71" width="60" height="14" rx="3" fill="${ink}"/>
+    <text x="50" y="81.5" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="9.5" font-weight="900" letter-spacing="0.7" fill="${paper}">ZENIGAME</text>
+    <text x="50" y="93" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${ink}">#${slotNumber}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

@@ -216,7 +216,7 @@ export async function submitReflection({
       stampStyle: 'squirtle_classic'
     });
   } catch {
-    // Ignore if board is already full (20/20)
+    // Ignore if board is already full (30/30)
   }
 
   return { reflection, updatedStudent };
@@ -255,7 +255,7 @@ export async function addNextSquirtleStamp({
   const existing = await listStudentStamps(studentId);
   const used = new Set(existing.map((s) => Number(s.slot_number)));
   let nextSlot = null;
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= 30; i++) {
     if (!used.has(i)) {
       nextSlot = i;
       break;
