@@ -410,3 +410,56 @@ export async function listSessionBattles(sessionId) {
   if (error) throw new Error(error.message);
   return data || [];
 }
+
+// Teacher Custom Stadium Quizzes
+export async function listSessionQuizzes(sessionId) {
+  const sb = getClient();
+  const { data, error } = await sb
+    .from('poke_math_quizzes')
+    .select('*')
+    .eq('session_id', sessionId)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function createSessionQuiz({
+  sessionId,
+  bossId,
+  bossName,
+  question,
+  choices,
+  answer,
+  hint
+}) {
+  const sb = getClient();
+  const { data, error } = await sb
+    .from('poke_math_quizzes')
+    .insert([
+      {
+        session_id: sessionId,
+        boss_id: Number(bossId),
+        boss_name: bossName,
+        question: question.trim(),
+        choice_1: choices[0].trim(),
+        choice_2: choices[1].trim(),
+        choice_3: choices[2].trim(),
+        choice_4: choices[3].trim(),
+        answer: answer.trim(),
+        hint: (hint || '').trim()
+      }
+    ])
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function deleteSessionQuiz(quizId) {
+  const sb = getClient();
+  const { error } = await sb
+    .from('poke_math_quizzes')
+    .delete()
+    .eq('id', quizId);
+  if (error) throw new Error(error.message);
+}

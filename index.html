@@ -476,24 +476,83 @@
       </div>
     </div>
 
-    <!-- Teacher Tab 3: Battles -->
-    <div id="tch-panel-battles" class="rpg-window hidden">
-      <div class="rpg-header"><span>스타디움 수학 대전 결과 로그</span></div>
-      <div class="rpg-body">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>시간</th>
-                <th>학생</th>
-                <th>출전포켓몬</th>
-                <th>보스</th>
-                <th>문제</th>
-                <th>결과</th>
-              </tr>
-            </thead>
-            <tbody id="tch-battles-tbody"></tbody>
-          </table>
+    <!-- Teacher Tab 3: Battles & Custom Quizzes -->
+    <div id="tch-panel-battles" class="hidden">
+      <div class="rpg-window" style="margin-bottom:20px;">
+        <div class="rpg-header">
+          <span>⚔️ 스타디움 문제 &amp; 정답 출제 (선생님 커스텀 문제)</span>
+          <span id="tch-quiz-count">0문제</span>
+        </div>
+        <div class="rpg-body">
+          <form id="quiz-create-form" class="form-grid" style="margin-bottom:18px;">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="quiz-boss-select">등장 보스 포켓몬</label>
+                <select id="quiz-boss-select"></select>
+              </div>
+              <div>
+                <label class="field-label" for="quiz-hint-input">힌트 (선택)</label>
+                <input id="quiz-hint-input" type="text" placeholder="예) 근과 계수의 관계를 떠올려 보세요!" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="quiz-question-input">수학 문제 내용</label>
+              <input id="quiz-question-input" type="text" placeholder="예) 이차방정식 x² - 5x + 6 = 0 의 두 근의 곱은?" required />
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="quiz-choice-1">보기 1</label>
+                <input id="quiz-choice-1" type="text" placeholder="보기 1 입력" required />
+              </div>
+              <div>
+                <label class="field-label" for="quiz-choice-2">보기 2</label>
+                <input id="quiz-choice-2" type="text" placeholder="보기 2 입력" required />
+              </div>
+              <div>
+                <label class="field-label" for="quiz-choice-3">보기 3</label>
+                <input id="quiz-choice-3" type="text" placeholder="보기 3 입력" required />
+              </div>
+              <div>
+                <label class="field-label" for="quiz-choice-4">보기 4</label>
+                <input id="quiz-choice-4" type="text" placeholder="보기 4 입력" required />
+              </div>
+            </div>
+            <div class="form-row-2" style="align-items:end;">
+              <div>
+                <label class="field-label" for="quiz-answer-index">정답 번호 선택</label>
+                <select id="quiz-answer-index">
+                  <option value="0">보기 1이 정답</option>
+                  <option value="1">보기 2가 정답</option>
+                  <option value="2">보기 3이 정답</option>
+                  <option value="3">보기 4가 정답</option>
+                </select>
+              </div>
+              <button class="btn btn-blue" type="submit">+ 스타디움 문제 등록하기</button>
+            </div>
+          </form>
+
+          <div id="tch-quiz-list" class="feed-list"></div>
+        </div>
+      </div>
+
+      <div class="rpg-window">
+        <div class="rpg-header"><span>스타디움 수학 대전 결과 로그</span></div>
+        <div class="rpg-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>시간</th>
+                  <th>학생</th>
+                  <th>출전 포켓몬</th>
+                  <th>보스</th>
+                  <th>문제</th>
+                  <th>결과</th>
+                </tr>
+              </thead>
+              <tbody id="tch-battles-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
