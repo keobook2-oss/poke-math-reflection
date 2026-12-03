@@ -634,3 +634,68 @@ th {
   font-size: 12px;
   color: #374151;
 }
+
+/* Squirtle Praise Stamp Board */
+.stamp-board-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .stamp-board-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.stamp-slot {
+  aspect-ratio: 1 / 1;
+  border: 2.5px dashed #9ca3af;
+  border-radius: 50%;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  position: relative;
+  text-align: center;
+  transition: transform 0.12s ease;
+}
+
+.stamp-slot.interactive {
+  cursor: pointer;
+}
+
+.stamp-slot.interactive:hover {
+  transform: scale(1.04);
+  border-color: var(--royal);
+}
+
+.stamp-slot.stamped {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.stamp-slot.stamped img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(-6deg);
+  filter: drop-shadow(2px 2px 0 rgba(17, 24, 39, 0.25));
+}
+
+.stamp-slot-num {
+  font-weight: 900;
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.stamp-slot-hint {
+  font-size: 10px;
+  color: #9ca3af;
+  font-weight: 700;
+}

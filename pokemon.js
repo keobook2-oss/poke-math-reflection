@@ -34,6 +34,39 @@ export function getPokemonFallbackSvg(id, name = 'POKE', locked = false) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
+export function getSquirtleStampSvg(slotNumber, style = 'squirtle_classic') {
+  const isSpecial = style === 'squirtle_cool';
+  const ink = isSpecial ? '#dc2626' : '#0284c7';
+  const fillBg = isSpecial ? '#fef2f2' : '#e0f2fe';
+  const faceFill = '#7dd3fc';
+  const eyes = isSpecial
+    ? `<polygon points="26,33 38,33 36,39 27,39" fill="#111827"/>
+       <polygon points="42,33 54,33 53,39 44,39" fill="#111827"/>
+       <line x1="38" y1="35" x2="42" y2="35" stroke="#111827" stroke-width="2"/>`
+    : `<ellipse cx="33" cy="36" rx="2.6" ry="3.8" fill="#111827"/>
+       <ellipse cx="47" cy="36" rx="2.6" ry="3.8" fill="#111827"/>
+       <circle cx="32.2" cy="34.8" r="1" fill="#ffffff"/>
+       <circle cx="46.2" cy="34.8" r="1" fill="#ffffff"/>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="36" fill="${fillBg}" stroke="${ink}" stroke-width="3.5"/>
+    <circle cx="40" cy="40" r="31" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <!-- Squirtle head -->
+    <circle cx="40" cy="38" r="15" fill="${faceFill}" stroke="${ink}" stroke-width="2.2"/>
+    <!-- Cute cheeks -->
+    <circle cx="29" cy="41" r="2.2" fill="#fda4af" opacity="0.8"/>
+    <circle cx="51" cy="41" r="2.2" fill="#fda4af" opacity="0.8"/>
+    ${eyes}
+    <!-- Smile -->
+    <path d="M35 44 Q40 48 45 44" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+    <!-- Water drop & tail curl -->
+    <path d="M58 24 C60 28 62 30 60 33 C58 35 55 34 55 31 C55 29 57 27 58 24 Z" fill="${ink}"/>
+    <text x="40" y="18" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="900" fill="${ink}">꼬북이 도장</text>
+    <text x="40" y="61" text-anchor="middle" font-family="sans-serif" font-size="7.2" font-weight="900" fill="${ink}">참 잘했어요 #${slotNumber}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 export function getPokemonById(id) {
   return POKEMON_DEX.find((p) => p.id === Number(id)) || POKEMON_DEX[0];
 }

@@ -50,10 +50,10 @@
         </div>
 
         <div class="feature-pills">
-          <div class="feature-pill green">📐 실시간 수학 성찰 트래킹</div>
-          <div class="feature-pill amber">🎮 포켓몬 수학 도감 시스템</div>
-          <div class="feature-pill pink">⚔️ 스타디움 수학 대전 로그</div>
-          <div class="feature-pill sky">📊 엑셀 통합 리포트 지원</div>
+          <div class="feature-pill green">📝 수학 성찰 일기</div>
+          <div class="feature-pill sky">🐢 꼬북이 칭찬 도장판</div>
+          <div class="feature-pill amber">🎮 포켓몬 수학 도감</div>
+          <div class="feature-pill pink">⚔️ 스타디움 수학 대전</div>
         </div>
       </div>
     </div>
@@ -182,6 +182,9 @@
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="pill-badge" style="margin:0;background:#e0f2fe;">
+            🐢 꼬북이 도장: <strong id="stu-stamp-count">0</strong> / 20
+          </div>
           <div class="pill-badge" style="margin:0;background:#fef08a;">
             🔴 보유 포켓볼: <strong id="stu-pokeball-count">1</strong>개
           </div>
@@ -192,6 +195,7 @@
 
     <div class="sub-tabs">
       <button class="sub-tab active" data-stu-tab="write" type="button">📝 수학 성찰 쓰기</button>
+      <button class="sub-tab" data-stu-tab="stamps" type="button">🐢 꼬북이 칭찬 도장판</button>
       <button class="sub-tab" data-stu-tab="dex" type="button">📖 내 성찰 &amp; 도감</button>
       <button class="sub-tab" data-stu-tab="stadium" type="button">⚔️ 수학 스타디움</button>
     </div>
@@ -255,6 +259,19 @@
 
           <button class="btn btn-blue btn-lg" type="submit">성찰 제출하고 EXP &amp; 포켓볼 받기 ⚡</button>
         </form>
+      </div>
+    </div>
+
+    <!-- Student Tab 1.5: Squirtle Praise Stamp Board -->
+    <div id="stu-panel-stamps" class="rpg-window hidden">
+      <div class="rpg-header">
+        <span>🐢 꼬북이 칭찬 도장판 (수학 성찰 일기를 쓰면 자동으로 도장이 찍혀요!)</span>
+        <span id="stu-stamp-progress">0 / 20</span>
+      </div>
+      <div class="rpg-body">
+        <div id="stu-stamp-milestones" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"></div>
+        <div id="stu-stamp-board" class="stamp-board-grid"></div>
+        <div id="stu-stamp-log" style="margin-top:18px;font-size:13px;"></div>
       </div>
     </div>
 
@@ -387,6 +404,7 @@
 
     <div class="sub-tabs">
       <button class="sub-tab active" data-tch-tab="feed" type="button">📊 실시간 성찰 피드</button>
+      <button class="sub-tab" data-tch-tab="stamps" type="button">🐢 꼬북이 도장판 관리</button>
       <button class="sub-tab" data-tch-tab="students" type="button">👾 학생 &amp; 도감 현황</button>
       <button class="sub-tab" data-tch-tab="battles" type="button">⚔️ 스타디움 대전 로그</button>
       <button class="sub-tab" data-tch-tab="export" type="button">📥 엑셀 통합 리포트</button>
@@ -402,6 +420,37 @@
       </div>
       <div class="rpg-body">
         <div id="tch-feed-list" class="feed-list"></div>
+      </div>
+    </div>
+
+    <!-- Teacher Tab 1.5: Squirtle Stamp Board Manager -->
+    <div id="tch-panel-stamps" class="rpg-window hidden">
+      <div class="rpg-header">
+        <span>🐢 학생별 꼬북이 칭찬 도장판 관리 (클릭하여 도장 찍기/취소)</span>
+        <span id="tch-stamp-student-count">0 / 20</span>
+      </div>
+      <div class="rpg-body">
+        <div class="form-row-3" style="align-items:end;margin-bottom:14px;">
+          <div>
+            <label class="field-label" for="tch-stamp-student-select">학생 선택</label>
+            <select id="tch-stamp-student-select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="tch-stamp-style">꼬북이 도장 종류</label>
+            <select id="tch-stamp-style">
+              <option value="squirtle_cool">🕶️ 선글라스 꼬북이 (선생님 스페셜)</option>
+              <option value="squirtle_classic">🐢 기본 꼬북이 도장 (파랑)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="tch-stamp-reason">칭찬 사유</label>
+            <input id="tch-stamp-reason" type="text" value="선생님 수학 칭찬 도장!" placeholder="예) 서술형 풀이 논리 최고!" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <button id="tch-stamp-next-btn" class="btn btn-blue" type="button">🐢 다음 빈 칸에 꼬북이 도장 찍어주기</button>
+        </div>
+        <div id="tch-stamp-board" class="stamp-board-grid"></div>
       </div>
     </div>
 
